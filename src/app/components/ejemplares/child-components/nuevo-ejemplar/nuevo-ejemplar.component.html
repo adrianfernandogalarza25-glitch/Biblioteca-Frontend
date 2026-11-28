@@ -1,0 +1,217 @@
+@if (mostrar && !mostrarExito) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 450px;">
+
+    <div class="modal-content">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Nuevo Ejemplar
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cerrarModal()">
+        </button>
+      </div>
+
+      <!-- FORMULARIO -->
+      <form (ngSubmit)="guardarEjemplar()">
+
+        <div class="modal-body">
+
+          <!-- TEXTO -->
+          @if (texto) {
+            <div class="mb-3">
+              <label class="form-label fw-semibold">
+                Texto
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                [value]="texto.titulo"
+                disabled>
+            </div>
+          }
+
+          <!-- NUMERO DE INVENTARIO -->
+          <div>
+            <label class="form-label fw-semibold">
+              Nro. Inventario
+            </label>
+
+            <input
+              type="number"
+              class="form-control"
+              name="codinv"
+              min="1"
+              [(ngModel)]="codinv"
+              (input)="limpiarError('codinv')">
+
+            @if (errorCodinv) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                {{ errorCodinv }}
+              </div>
+            }
+          </div>
+
+          <!-- ERROR TEXTO -->
+          @if (errorTexto) {
+            <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-2 small">
+              {{ errorTexto }}
+            </div>
+          }
+
+          <!-- ERROR GENERAL -->
+          @if (mensajeError) {
+            <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-2 mt-3 small">
+              {{ mensajeError }}
+            </div>
+          }
+
+        </div>
+
+        <!-- BOTONES -->
+        <div class="modal-footer justify-content-center">
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4">
+            Guardar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            (click)="cerrarModal()">
+            Cancelar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Confirmar registro
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cancelarConfirmacion()">
+        </button>
+      </div>
+
+      <div class="modal-body text-center">
+
+        ¿Está seguro de registrar el ejemplar con Nro. Inventario
+        <strong>{{ codinv }}</strong>?
+
+      </div>
+
+      <div class="modal-footer justify-content-center">
+
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="confirmarCrearEjemplar()">
+          Confirmar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- MODAL EXITO -->
+@if (mostrarExito) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Registro exitoso
+        </h5>
+      </div>
+
+      <div class="modal-body text-center">
+        <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+        El ejemplar se registró correctamente.
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="aceptarExito()">
+          Aceptar
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

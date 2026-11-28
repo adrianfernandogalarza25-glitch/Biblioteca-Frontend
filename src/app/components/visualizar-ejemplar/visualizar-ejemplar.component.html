@@ -1,0 +1,55 @@
+<div class="container-fluid h-100 d-flex flex-column overflow-hidden p-0" style="min-height: 0; max-height: 100%;">
+
+  <!-- ENCABEZADO Y BOTON VOLVER -->
+  <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
+    <div class="overflow-hidden pe-2">
+      <h2 class="fw-bold mb-0">
+        Vista Ejemplar
+      </h2>
+      @if (tituloEjemplar) {
+      <div class="small text-muted text-truncate">
+        {{ tituloEjemplar }}
+      </div>
+      }
+    </div>
+
+    <a routerLink="/main/ejemplares-digitales" class="btn btn-sm btn-outline-secondary flex-shrink-0">
+      &lt;&lt; Volver a la búsqueda
+    </a>
+  </div>
+
+  <!-- CONTENEDOR DEL VISOR PDF -->
+  <div class="card shadow-sm border-0 flex-grow-1 d-flex flex-column overflow-hidden" style="min-height: 0;">
+    <div class="card-body p-2 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+      <div class="small fw-semibold mb-1 flex-shrink-0">
+        Vista Ejemplar:
+      </div>
+
+      @if (cargando) {
+
+      <div class="border rounded flex-grow-1 d-flex justify-content-center align-items-center text-muted">
+        Cargando ejemplar digital...
+      </div>
+
+      } @else if (mensajeError) {
+
+      <div class="alert alert-danger mb-0">
+        {{ mensajeError }}
+      </div>
+
+      } @else if (pdfUrl) {
+
+      <iframe
+        [src]="pdfUrl"
+        title="Vista del ejemplar seleccionado"
+        class="w-100 flex-grow-1 border rounded"
+        style="min-height: 0;">
+      </iframe>
+
+      }
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,166 @@
+@if (mostrar) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 450px;">
+
+    <div class="modal-content">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Editar Ejemplar
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cerrarModal()">
+        </button>
+      </div>
+
+      <!-- FORMULARIO -->
+      <form (ngSubmit)="guardarCambios()">
+
+        <div class="modal-body">
+
+          <!-- CODINV ACTUAL -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              Nro. Inventario Actual
+            </label>
+
+            <input
+              type="number"
+              class="form-control"
+              [value]="codinvActual"
+              disabled>
+          </div>
+
+          <!-- NUEVO CODINV -->
+          <div>
+            <label class="form-label fw-semibold">
+              Nuevo Nro. Inventario
+            </label>
+
+            <input
+              type="number"
+              class="form-control"
+              name="nuevoCodinv"
+              min="1"
+              [(ngModel)]="nuevoCodinv"
+              (input)="limpiarError()">
+
+            @if (errorNuevoCodinv) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                {{ errorNuevoCodinv }}
+              </div>
+            }
+          </div>
+
+          <!-- ERROR GENERAL -->
+          @if (mensajeError) {
+            <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-2 mt-3 small">
+              {{ mensajeError }}
+            </div>
+          }
+
+        </div>
+
+        <!-- BOTONES -->
+        <div class="modal-footer justify-content-center">
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4">
+            Guardar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            (click)="cerrarModal()">
+            Cancelar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Confirmar cambios
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cancelarConfirmacion()">
+        </button>
+      </div>
+
+      <div class="modal-body text-center">
+
+        ¿Está seguro de cambiar el Nro. Inventario
+        <strong>{{ codinvActual }}</strong>
+        por
+        <strong>{{ nuevoCodinv }}</strong>?
+
+      </div>
+
+      <div class="modal-footer justify-content-center">
+
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="confirmarActualizar()">
+          Confirmar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

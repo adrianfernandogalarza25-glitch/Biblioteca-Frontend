@@ -1,0 +1,423 @@
+<div class="container-fluid h-100 d-flex flex-column overflow-hidden"
+  style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-4 flex-shrink-0">
+    <h2 class="fw-bold">Gestión De Usuarios</h2>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="row g-3 align-items-end mb-4 flex-shrink-0">
+
+    <!-- FILTRO POR NOMBRE -->
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">
+        Buscar por nombre
+      </label>
+
+      <input type="text" class="form-control"
+        placeholder="Ingrese un nombre"
+        [(ngModel)]="filtroNombre"
+        (keyup.enter)="busquedaNombre = filtroNombre.trim(); paginaActual = 1">
+    </div>
+
+    <!-- TIPO DE PERSONAL -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">
+        Tipo de personal
+      </label>
+
+      <select class="form-select"
+        [(ngModel)]="tipoSeleccionado"
+        (ngModelChange)="paginaActual = 1">
+
+        <option value="TODOS">Todos</option>
+        <option value="A">Administrativo</option>
+        <option value="P">Publico</option>
+
+      </select>
+    </div>
+
+    <!-- ESTADO -->
+    <div class="col-md-3">
+
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <div class="form-check">
+
+          <input class="form-check-input"
+            type="radio"
+            name="estado"
+            id="activos"
+            value="ACTIVOS"
+            (ngModelChange)="paginaActual = 1"
+            [(ngModel)]="estadoSeleccionado">
+
+          <label class="form-check-label"
+            for="activos">
+            Activos
+          </label>
+
+        </div>
+
+        <div class="form-check">
+
+          <input class="form-check-input"
+            type="radio"
+            name="estado"
+            id="bajas"
+            value="BAJAS"
+            [(ngModel)]="estadoSeleccionado">
+
+          <label class="form-check-label"
+            for="bajas">
+            Bajas
+          </label>
+
+        </div>
+
+        <div class="form-check">
+
+          <input class="form-check-input"
+            type="radio"
+            name="estado"
+            id="todos"
+            value="TODOS"
+            [(ngModel)]="estadoSeleccionado">
+
+          <label class="form-check-label"
+            for="todos">
+            Todos
+          </label>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- NUEVA PERSONA -->
+    <div class="col-md-2 text-end">
+
+      <button type="button"
+        class="btn btn-primary"
+        (click)="abrirNuevaPersona()">
+
+        <i class="bi bi-plus-lg"></i>
+        Nueva Persona
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- TABLA PERSONAS -->
+  <div class="card shadow-sm border-0 flex-grow-1 overflow-hidden"
+    style="min-height: 0;">
+
+    <div class="card-body p-0 d-flex flex-column overflow-hidden"
+      style="min-height: 0;">
+
+      <!-- LISTA CON SCROLL -->
+      <div class="table-responsive flex-grow-1 overflow-auto"
+        style="min-height: 0;">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light sticky-top">
+            <tr>
+              <th class="text-center py-2">Foto</th>
+              <th class="py-2">Apellidos y Nombres</th>
+              <th class="text-center py-2">Estado</th>
+              <th class="text-center py-2">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (
+              persona of personasPaginadas;
+              track persona.codper
+            ) {
+
+            <tr>
+
+              <!-- FOTO -->
+              <td class="text-center">
+
+                @if (persona.codper !== undefined && fotosPersonas[persona.codper]) {
+
+                <img
+                  [src]="fotosPersonas[persona.codper]"
+                  alt="Foto"
+                  width="40"
+                  height="40"
+                  class="rounded-circle object-fit-cover">
+
+                } @else {
+
+                <i class="bi bi-person-circle"
+                  style="font-size: 40px;">
+                </i>
+
+                }
+
+              </td>
+              <!-- NOMBRE COMPLETO -->
+              <td>
+                {{ persona.ap }}
+                {{ persona.am }}
+                {{ persona.nombre }}
+              </td>
+
+              <!-- ESTADO -->
+              <td class="text-center">
+
+                @if (persona.estado === 1) {
+
+                <span class="badge text-bg-success">
+                  Activo
+                </span>
+
+                } @else {
+
+                <span class="badge text-bg-secondary">
+                  Baja
+                </span>
+
+                }
+
+              </td>
+
+              <!-- ACCIONES -->
+              <td class="text-center">
+
+                <!-- EDITAR -->
+                <button type="button"
+                  class="btn btn-sm btn-outline-primary me-2"
+                  (click)="editarPersona(persona)">
+
+                  Editar
+                </button>
+
+                <!-- ACTIVAR DESACTIVAR -->
+                @if (persona.estado === 1) {
+
+                <button type="button"
+                  class="btn btn-sm btn-outline-danger me-2"
+                  (click)="solicitarDesactivar(persona)">
+
+                  Desactivar
+                </button>
+
+                } @else {
+
+                <button type="button"
+                  class="btn btn-sm btn-outline-success me-2"
+                  (click)="solicitarActivar(persona)">
+
+                  Activar
+                </button>
+
+                }
+
+                <!-- USUARIO -->
+                @if (tieneUsuario(persona.codper)) {
+
+                <button type="button"
+                  class="btn btn-sm btn-outline-success me-2"
+                  title="Usuario asignado"
+                  (click)="abrirUsuario(persona)">
+
+                  <i class="bi bi-lock-fill"></i>
+                  <i class="bi bi-check-lg"></i>
+                </button>
+
+                } @else {
+
+                <button type="button"
+                  class="btn btn-sm btn-outline-danger me-2"
+                  title="Sin usuario asignado"
+                  (click)="abrirUsuario(persona)">
+
+                  <i class="bi bi-lock-fill"></i>
+                  <i class="bi bi-x-lg"></i>
+                </button>
+
+                }
+
+                <!-- VER DATOS -->
+                <button type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  title="Imprimir"
+                  (click)="verPersona(persona)">
+
+                  <i class="bi bi-printer-fill me-1"></i>
+                </button>
+
+              </td>
+
+            </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION -->
+      <div class="d-flex justify-content-center align-items-center gap-2 p-2 border-top bg-white flex-shrink-0">
+
+        <!-- ANTERIOR -->
+        <button type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnterior()"
+          [disabled]="paginaActual === 1">
+
+          &lt;&lt;
+        </button>
+
+        <!-- NUMEROS -->
+        @for (pagina of paginas; track pagina) {
+
+        <button type="button"
+          class="btn btn-sm btn-link text-decoration-none p-1"
+          [class.fw-bold]="paginaActual === pagina"
+          [class.text-primary]="paginaActual === pagina"
+          [class.text-dark]="paginaActual !== pagina"
+          (click)="irPagina(pagina)">
+
+          {{ pagina }}
+        </button>
+
+        }
+
+        <!-- SIGUIENTE -->
+        <button type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaActual === totalPaginas || totalPaginas === 0">
+
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- NUEVA PERSONA -->
+<app-nueva-persona
+  [mostrar]="mostrarNuevaPersona"
+  (cerrar)="cerrarNuevaPersona()"
+  (creado)="cargarPersonas()">
+</app-nueva-persona>
+
+<!-- EDITAR PERSONA -->
+<app-editar-persona
+  [persona]="personaEditar"
+  [mostrar]="mostrarEditar"
+  (cerrar)="cerrarEditar()"
+  (actualizado)="cargarPersonas()">
+</app-editar-persona>
+
+<!-- USUARIO -->
+<app-usuarios
+  [persona]="personaUsuario"
+  [mostrar]="mostrarUsuario"
+  (cerrar)="cerrarUsuario()">
+</app-usuarios>
+
+<!-- DETALLE PERSONA -->
+<app-detalle-persona
+  [persona]="personaDetalle"
+  [fotoUrl]="personaDetalle && personaDetalle.codper !== undefined ? fotosPersonas[personaDetalle.codper] : null"
+  [mostrar]="mostrarDetalle"
+  (cerrar)="cerrarDetalle()">
+</app-detalle-persona>
+
+<!-- MODAL CONFIRMACION ACTIVAR DESACTIVAR -->
+@if (mostrarConfirmacion) {
+
+<div class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Confirmacion
+        </h5>
+
+      </div>
+
+      <!-- CUERPO -->
+      <div class="modal-body">
+
+        @if (accionSeleccionada === 'desactivar') {
+
+        <p>
+          ¿Esta seguro de que desea desactivar a
+          <strong>
+            {{ personaSeleccionada?.nombre }}
+          </strong>?
+        </p>
+
+        } @else if (accionSeleccionada === 'activar') {
+
+        <p>
+          ¿Esta seguro de que desea activar a
+          <strong>
+            {{ personaSeleccionada?.nombre }}
+          </strong>?
+        </p>
+
+        }
+
+      </div>
+
+      <!-- BOTONES -->
+      <div class="modal-footer">
+
+        <button type="button"
+          class="btn btn-secondary"
+          (click)="cerrarConfirmacion()">
+
+          Cancelar
+        </button>
+
+        <button type="button"
+          class="btn btn-primary"
+          (click)="confirmarAccion()">
+
+          Confirmar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<div class="modal-backdrop fade show"
+  (click)="cerrarConfirmacion()">
+</div>
+
+}

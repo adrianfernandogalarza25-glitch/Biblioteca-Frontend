@@ -1,0 +1,393 @@
+<div
+  class="container-fluid h-100 d-flex flex-column overflow-hidden"
+  style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-4 flex-shrink-0">
+    <h2 class="fw-bold">Gestión De Textos</h2>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="row g-3 align-items-end mb-4 flex-shrink-0">
+
+    <!-- TITULO -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">
+        Buscar por título
+      </label>
+
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese un título"
+        [(ngModel)]="filtroTitulo"
+        (keyup.enter)="buscarTitulo()">
+    </div>
+
+    <!-- EDITORIAL -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Editorial
+      </label>
+
+      <select
+        class="form-select"
+        [(ngModel)]="editorialSeleccionada"
+        (ngModelChange)="cambiarFiltro()">
+
+        <option [ngValue]="null">Todas</option>
+
+        @for (editorial of editoriales; track editorial.code) {
+          <option [ngValue]="editorial.code">
+            {{ editorial.nombre }}
+          </option>
+        }
+
+      </select>
+    </div>
+
+    <!-- AREA -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Área
+      </label>
+
+      <select
+        class="form-select"
+        [(ngModel)]="areaSeleccionada"
+        (ngModelChange)="cambiarFiltro()">
+
+        <option [ngValue]="null">Todas</option>
+
+        @for (area of areas; track area.coda) {
+          <option [ngValue]="area.coda">
+            {{ area.nombre }}
+          </option>
+        }
+
+      </select>
+    </div>
+
+    <!-- TIPO -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Tipo
+      </label>
+
+      <select
+        class="form-select"
+        [(ngModel)]="tipoSeleccionado"
+        (ngModelChange)="cambiarFiltro()">
+
+        <option [ngValue]="null">Todos</option>
+
+        @for (tipo of tipos; track tipo.codtipo) {
+          <option [ngValue]="tipo.codtipo">
+            {{ tipo.nombre }}
+          </option>
+        }
+
+      </select>
+    </div>
+
+    <!-- NUEVO TEXTO -->
+    <div class="col-md-3 text-end">
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="abrirNuevoTexto()">
+
+        <i class="bi bi-plus-lg"></i>
+        Nuevo Texto
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ESTADO -->
+  <div class="row mb-4 flex-shrink-0">
+    <div class="col">
+
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTexto"
+            id="textosActivos"
+            value="ACTIVOS"
+            [(ngModel)]="estadoSeleccionado"
+            (ngModelChange)="cambiarFiltro()">
+
+          <label
+            class="form-check-label"
+            for="textosActivos">
+            Activos
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTexto"
+            id="textosBajas"
+            value="BAJAS"
+            [(ngModel)]="estadoSeleccionado"
+            (ngModelChange)="cambiarFiltro()">
+
+          <label
+            class="form-check-label"
+            for="textosBajas">
+            Bajas
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTexto"
+            id="textosTodos"
+            value="TODOS"
+            [(ngModel)]="estadoSeleccionado"
+            (ngModelChange)="cambiarFiltro()">
+
+          <label
+            class="form-check-label"
+            for="textosTodos">
+            Todos
+          </label>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div
+    class="card shadow-sm border-0 flex-grow-1 overflow-hidden"
+    style="min-height: 0;">
+
+    <div
+      class="card-body p-0 d-flex flex-column overflow-hidden"
+      style="min-height: 0;">
+
+      <div
+        class="table-responsive flex-grow-1 overflow-auto"
+        style="min-height: 0;">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light sticky-top">
+            <tr>
+              <th class="py-2">Título</th>
+              <th class="py-2">Área</th>
+              <th class="py-2">Editorial</th>
+              <th class="py-2">Tipo</th>
+              <th class="text-center py-2">Estado</th>
+              <th class="text-center py-2">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (texto of textosPaginados; track texto.codt) {
+
+              <tr>
+
+                <td>{{ texto.titulo }}</td>
+
+                <td>{{ texto.nombreArea }}</td>
+
+                <td>{{ texto.nombreEditorial }}</td>
+
+                <td>
+                  {{ obtenerTipoTexto(texto.codt) }}
+                </td>
+
+                <td class="text-center">
+
+                  @if (texto.estado === 1) {
+                    <span class="badge text-bg-success">
+                      Activo
+                    </span>
+                  } @else {
+                    <span class="badge text-bg-secondary">
+                      Baja
+                    </span>
+                  }
+
+                </td>
+
+                <td class="text-center">
+
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary me-2"
+                    (click)="editarTexto(texto)">
+                    Editar
+                  </button>
+
+                  @if (texto.estado === 1) {
+
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="solicitarDesactivar(texto)">
+                      Desactivar
+                    </button>
+
+                  } @else {
+
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-success"
+                      (click)="solicitarActivar(texto)">
+                      Activar
+                    </button>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION -->
+      <div
+        class="d-flex justify-content-center align-items-center gap-2 p-2 border-top bg-white flex-shrink-0">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnterior()"
+          [disabled]="paginaActual === 1">
+          &lt;&lt;
+        </button>
+
+        @for (pagina of paginas; track pagina) {
+
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-decoration-none p-1"
+            [class.fw-bold]="paginaActual === pagina"
+            [class.text-primary]="paginaActual === pagina"
+            [class.text-dark]="paginaActual !== pagina"
+            (click)="irPagina(pagina)">
+            {{ pagina }}
+          </button>
+
+        }
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaActual === totalPaginas || totalPaginas === 0">
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- NUEVO TEXTO -->
+<app-nuevo-texto
+  [mostrar]="mostrarNuevoTexto"
+  (cerrar)="cerrarNuevoTexto()"
+  (creado)="textoCreado()">
+</app-nuevo-texto>
+
+<!-- EDITAR TEXTO -->
+<app-editar-texto
+  [mostrar]="mostrarEditar"
+  [texto]="textoEditar"
+  (cerrar)="cerrarEditar()"
+  (actualizado)="textoActualizado()">
+</app-editar-texto>
+
+<!-- CONFIRMACION ACTIVAR / DESACTIVAR -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Confirmación
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cerrarConfirmacion()">
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        @if (accionSeleccionada === 'desactivar') {
+
+          <p class="mb-0">
+            ¿Está seguro de que desea desactivar el texto
+            <strong>{{ textoSeleccionado?.titulo }}</strong>?
+          </p>
+
+        } @else if (accionSeleccionada === 'activar') {
+
+          <p class="mb-0">
+            ¿Está seguro de que desea activar el texto
+            <strong>{{ textoSeleccionado?.titulo }}</strong>?
+          </p>
+
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cerrarConfirmacion()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="confirmarAccion()">
+          Confirmar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+}

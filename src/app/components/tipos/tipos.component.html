@@ -1,0 +1,384 @@
+<div
+  class="container-fluid h-100 d-flex flex-column overflow-hidden"
+  style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-4 flex-shrink-0">
+    <h2 class="fw-bold">Gestión De Tipos</h2>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="row g-3 align-items-end mb-4 flex-shrink-0">
+
+    <!-- FILTRO POR NOMBRE -->
+    <div class="col-md-5">
+
+      <label class="form-label fw-semibold">
+        Buscar por nombre
+      </label>
+
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese un nombre"
+        [(ngModel)]="filtroNombre"
+        (keyup.enter)="busquedaNombre = filtroNombre.trim()">
+
+    </div>
+
+    <!-- ESTADO -->
+    <div class="col-md-5">
+
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <!-- ACTIVOS -->
+        <div class="form-check">
+
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTipo"
+            id="tiposActivos"
+            value="ACTIVOS"
+            [(ngModel)]="estadoSeleccionado">
+
+          <label
+            class="form-check-label"
+            for="tiposActivos">
+
+            Activos
+          </label>
+
+        </div>
+
+        <!-- BAJAS -->
+        <div class="form-check">
+
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTipo"
+            id="tiposBajas"
+            value="BAJAS"
+            [(ngModel)]="estadoSeleccionado">
+
+          <label
+            class="form-check-label"
+            for="tiposBajas">
+
+            Bajas
+          </label>
+
+        </div>
+
+        <!-- TODOS -->
+        <div class="form-check">
+
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTipo"
+            id="tiposTodos"
+            value="TODOS"
+            [(ngModel)]="estadoSeleccionado">
+
+          <label
+            class="form-check-label"
+            for="tiposTodos">
+
+            Todos
+          </label>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- NUEVO TIPO -->
+    <div class="col-md-2 text-end">
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="abrirNuevoTipo()">
+
+        <i class="bi bi-plus-lg"></i>
+        Nuevo Tipo
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- TABLA TIPOS -->
+  <div
+    class="card shadow-sm border-0 flex-grow-1 overflow-hidden"
+    style="min-height: 0;">
+
+    <div
+      class="card-body p-0 d-flex flex-column overflow-hidden"
+      style="min-height: 0;">
+
+      <!-- LISTA CON SCROLL -->
+      <div
+        class="table-responsive flex-grow-1 overflow-auto"
+        style="min-height: 0;">
+
+        <table
+          class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light sticky-top">
+
+            <tr>
+
+              <th class="py-2">
+                Nombre
+              </th>
+
+              <th class="text-center py-2">
+                Estado
+              </th>
+
+              <th class="text-center py-2">
+                Acciones
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              tipo of tiposPaginados;
+              track tipo.codtipo
+            ) {
+
+            <tr>
+
+              <!-- NOMBRE -->
+              <td>
+                {{ tipo.nombre }}
+              </td>
+
+              <!-- ESTADO -->
+              <td class="text-center">
+
+                @if (tipo.estado === 1) {
+
+                <span class="badge text-bg-success">
+                  Activo
+                </span>
+
+                } @else {
+
+                <span class="badge text-bg-secondary">
+                  Baja
+                </span>
+
+                }
+
+              </td>
+
+              <!-- ACCIONES -->
+              <td class="text-center">
+
+                <!-- EDITAR -->
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary me-2"
+                  (click)="editarTipo(tipo)">
+
+                  Editar
+                </button>
+
+                <!-- ACTIVAR / DESACTIVAR -->
+                @if (tipo.estado === 1) {
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="solicitarDesactivar(tipo)">
+
+                  Desactivar
+                </button>
+
+                } @else {
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-success"
+                  (click)="solicitarActivar(tipo)">
+
+                  Activar
+                </button>
+
+                }
+
+              </td>
+
+            </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION -->
+      <div
+        class="d-flex justify-content-center align-items-center gap-2 p-2 border-top bg-white flex-shrink-0">
+
+        <!-- ANTERIOR -->
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnterior()"
+          [disabled]="paginaActual === 1">
+
+          &lt;&lt;
+        </button>
+
+        <!-- NUMEROS -->
+        @for (
+          pagina of paginas;
+          track pagina
+        ) {
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-decoration-none p-1"
+          [class.fw-bold]="paginaActual === pagina"
+          [class.text-primary]="paginaActual === pagina"
+          [class.text-dark]="paginaActual !== pagina"
+          (click)="irPagina(pagina)">
+
+          {{ pagina }}
+        </button>
+
+        }
+
+        <!-- SIGUIENTE -->
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguiente()"
+          [disabled]="
+            paginaActual === totalPaginas ||
+            totalPaginas === 0
+          ">
+
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- NUEVO TIPO -->
+<app-nuevo-tipo
+  [mostrar]="mostrarNuevoTipo"
+  (cerrar)="cerrarNuevoTipo()"
+  (creado)="cargarTipos()">
+</app-nuevo-tipo>
+
+<!-- EDITAR TIPO -->
+<app-editar-tipo
+  [tipo]="tipoEditar"
+  [mostrar]="mostrarEditar"
+  (cerrar)="cerrarEditar()"
+  (actualizado)="cargarTipos()">
+</app-editar-tipo>
+
+<!-- MODAL CONFIRMACION ACTIVAR / DESACTIVAR -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Confirmación
+        </h5>
+
+      </div>
+
+      <!-- CUERPO -->
+      <div class="modal-body">
+
+        @if (
+          accionSeleccionada === 'desactivar'
+        ) {
+
+        <p>
+          ¿Está seguro de que desea desactivar el tipo
+          <strong>
+            {{ tipoSeleccionado?.nombre }}
+          </strong>?
+        </p>
+
+        } @else if (
+          accionSeleccionada === 'activar'
+        ) {
+
+        <p>
+          ¿Está seguro de que desea activar el tipo
+          <strong>
+            {{ tipoSeleccionado?.nombre }}
+          </strong>?
+        </p>
+
+        }
+
+      </div>
+
+      <!-- BOTONES -->
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cerrarConfirmacion()">
+
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="confirmarAccion()">
+
+          Confirmar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<div class="modal-backdrop fade show"></div>
+
+}

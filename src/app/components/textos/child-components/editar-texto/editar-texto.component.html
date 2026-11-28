@@ -1,0 +1,496 @@
+@if (mostrar) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+
+    <div
+      class="modal-content overflow-hidden"
+      style="max-height: 90vh;">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header flex-shrink-0">
+
+        <h5 class="modal-title">
+          Editar Texto
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cerrarModal()">
+        </button>
+
+      </div>
+
+      <!-- FORMULARIO -->
+      <form
+        class="d-flex flex-column flex-grow-1 overflow-hidden"
+        style="min-height: 0;"
+        (ngSubmit)="guardarCambios()">
+
+        <!-- CUERPO CON SCROLL INTERNO -->
+        <div
+          class="modal-body flex-grow-1 overflow-auto"
+          style="min-height: 0;">
+
+          <!-- DATOS PRINCIPALES -->
+          <div class="row g-3">
+
+            <!-- TITULO -->
+            <div class="col-md-8">
+
+              <label class="form-label fw-semibold">
+                Título
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                name="titulo"
+                maxlength="150"
+                [(ngModel)]="titulo"
+                (input)="limpiarError('titulo')">
+
+              @if (errorTitulo) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorTitulo }}
+                </div>
+              }
+
+            </div>
+
+            <!-- ISBN -->
+            <div class="col-md-4">
+
+              <label class="form-label fw-semibold">
+                ISBN
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                name="isbn"
+                maxlength="20"
+                [(ngModel)]="isbn"
+                (input)="limpiarError('isbn')">
+
+              @if (errorIsbn) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorIsbn }}
+                </div>
+              }
+
+            </div>
+
+            <!-- EDICION -->
+            <div class="col-md-4">
+
+              <label class="form-label fw-semibold">
+                Edición
+              </label>
+
+              <input
+                type="number"
+                min="1"
+                class="form-control"
+                name="edicion"
+                [(ngModel)]="edicion"
+                (input)="limpiarError('edicion')">
+
+              @if (errorEdicion) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorEdicion }}
+                </div>
+              }
+
+            </div>
+
+            <!-- FECHA -->
+            <div class="col-md-4">
+
+              <label class="form-label fw-semibold">
+                Fecha publicación
+              </label>
+
+              <input
+                type="date"
+                class="form-control"
+                name="fechapub"
+                [(ngModel)]="fechapub"
+                (change)="limpiarError('fechapub')">
+
+              @if (errorFechapub) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorFechapub }}
+                </div>
+              }
+
+            </div>
+
+            <!-- TIPO -->
+            <div class="col-md-4">
+
+              <label class="form-label fw-semibold d-block">
+                Tipo
+              </label>
+
+              <div class="d-flex flex-wrap gap-3 pt-2">
+
+                @for (tipo of tipos; track tipo.codtipo) {
+
+                  <div class="form-check">
+
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="tipoTexto"
+                      [id]="'editarTipo_' + tipo.codtipo"
+                      [value]="tipo.codtipo"
+                      [(ngModel)]="codtipo"
+                      (change)="seleccionarTipo(tipo)">
+
+                    <label
+                      class="form-check-label"
+                      [for]="'editarTipo_' + tipo.codtipo">
+                      {{ tipo.nombre }}
+                    </label>
+
+                  </div>
+
+                }
+
+              </div>
+
+              @if (errorTipo) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorTipo }}
+                </div>
+              }
+
+            </div>
+
+          </div>
+
+          <hr class="my-4">
+
+          <!-- CLASIFICACION -->
+          <div class="row g-3">
+
+            <!-- AREA -->
+            <div class="col-md-6">
+
+              <label class="form-label fw-semibold">
+                Área
+              </label>
+
+              <select
+                class="form-select"
+                name="area"
+                [(ngModel)]="coda"
+                (ngModelChange)="limpiarError('area')">
+
+                <option [ngValue]="null">
+                  Seleccione un área
+                </option>
+
+                @for (area of areas; track area.coda) {
+                  <option [ngValue]="area.coda">
+                    {{ area.nombre }}
+                  </option>
+                }
+
+              </select>
+
+              @if (errorArea) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorArea }}
+                </div>
+              }
+
+            </div>
+
+            <!-- EDITORIAL -->
+            <div class="col-md-6">
+
+              <label class="form-label fw-semibold">
+                Editorial
+              </label>
+
+              <select
+                class="form-select"
+                name="editorial"
+                [(ngModel)]="code"
+                (ngModelChange)="limpiarError('editorial')">
+
+                <option [ngValue]="null">
+                  Seleccione una editorial
+                </option>
+
+                @for (editorial of editoriales; track editorial.code) {
+                  <option [ngValue]="editorial.code">
+                    {{ editorial.nombre }}
+                  </option>
+                }
+
+              </select>
+
+              @if (errorEditorial) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorEditorial }}
+                </div>
+              }
+
+            </div>
+
+            <!-- DOCUMENTO DIGITAL -->
+            @if (mostrarDocumentoDigital) {
+
+              <div class="col-12">
+
+                <label class="form-label fw-semibold">
+                  Documento digital
+                </label>
+
+                @if (documentoActual) {
+                  <div class="small text-muted mb-1">
+                    Archivo actual: <strong>{{ documentoActual }}</strong> (seleccione uno nuevo solo si desea reemplazarlo)
+                  </div>
+                }
+
+                <input
+                  type="file"
+                  class="form-control"
+                  name="documentoDigital"
+                  accept=".pdf,.doc,.docx"
+                  (change)="onFileSelected($event)">
+
+                @if (errorDocumento) {
+                  <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                    {{ errorDocumento }}
+                  </div>
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+          <hr class="my-4">
+
+          <!-- CONTENIDO Y AUTORES -->
+          <div class="row g-3">
+
+            <!-- RESUMEN -->
+            <div class="col-12">
+
+              <label class="form-label fw-semibold">
+                Resumen
+              </label>
+
+              <textarea
+                class="form-control"
+                rows="3"
+                name="resumen"
+                maxlength="1000"
+                [(ngModel)]="resumen"
+                (input)="limpiarError('resumen')">
+              </textarea>
+
+              @if (errorResumen) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorResumen }}
+                </div>
+              }
+
+            </div>
+
+            <!-- AUTORES -->
+            <div class="col-12">
+
+              <label class="form-label fw-semibold">
+                Autores
+              </label>
+
+              <div class="d-flex gap-2">
+
+                <select
+                  class="form-select"
+                  name="autorSeleccionado"
+                  [(ngModel)]="autorSeleccionado"
+                  (ngModelChange)="limpiarError('autores')">
+
+                  <option [ngValue]="null">
+                    Seleccione un autor
+                  </option>
+
+                  @for (autor of autores; track autor.coda) {
+                    <option [ngValue]="autor.coda">
+                      {{ autor.ap }}
+                      {{ autor.am }}
+                      {{ autor.nombre }}
+                    </option>
+                  }
+
+                </select>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="agregarAutor()">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
+
+              </div>
+
+              @if (errorAutores) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorAutores }}
+                </div>
+              }
+
+              <!-- AUTORES SELECCIONADOS -->
+              @if (autoresSeleccionados.length > 0) {
+
+                <div class="mt-3">
+
+                  @for (autor of autoresSeleccionados; track autor.coda) {
+
+                    <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-2">
+
+                      <span>
+                        {{ autor.ap }}
+                        {{ autor.am }}
+                        {{ autor.nombre }}
+                      </span>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="quitarAutor(autor.coda!)">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              } @else {
+
+                <div class="text-muted small mt-2">
+                  No hay autores seleccionados.
+                </div>
+
+              }
+
+            </div>
+
+          </div>
+
+          <!-- ERROR GENERAL -->
+          @if (mensajeError) {
+            <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-2 mt-3 small">
+              {{ mensajeError }}
+            </div>
+          }
+
+        </div>
+
+        <!-- BOTONES FIJOS -->
+        <div class="modal-footer justify-content-center flex-shrink-0">
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4">
+            Guardar cambios
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            (click)="cerrarModal()">
+            Cancelar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Confirmar modificación
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cancelarConfirmacion()">
+        </button>
+
+      </div>
+
+      <div class="modal-body text-center">
+
+        ¿Está seguro de guardar los cambios del texto
+        <strong>{{ titulo }}</strong>?
+
+      </div>
+
+      <div class="modal-footer justify-content-center">
+
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="confirmarActualizarTexto()">
+          Confirmar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

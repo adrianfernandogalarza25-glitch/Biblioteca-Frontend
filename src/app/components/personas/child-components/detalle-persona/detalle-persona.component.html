@@ -1,0 +1,157 @@
+@if (mostrar && persona) {
+
+<div class="modal fade show d-block" tabindex="-1" role="dialog"
+  aria-modal="true" style="background: rgba(0,0,0,0.5);">
+
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+
+    <div id="detalleImprimir" class="modal-content">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header no-imprimir">
+
+        <h5 class="modal-title">
+          Datos de la Persona
+        </h5>
+
+        <button type="button" class="btn-close"
+          (click)="cerrarModal()">
+        </button>
+
+      </div>
+
+      <!-- CUERPO -->
+      <div class="modal-body">
+
+        <h4 class="text-center mb-4 solo-imprimir">
+          Datos de la Persona
+        </h4>
+
+      <!-- FOTO -->
+        <div class="text-center mb-3">
+
+          @if (fotoUrl) {
+
+          <img
+            [src]="fotoUrl"
+            alt="Foto"
+            width="110"
+            height="110"
+            class="rounded-circle object-fit-cover">
+
+          } @else {
+
+          <i class="bi bi-person-circle"
+            style="font-size: 100px;">
+          </i>
+
+          }
+
+        </div>
+
+        <!-- CEDULA -->
+        <div class="row mb-3">
+          <div class="col-5 fw-semibold">
+            Cedula:
+          </div>
+
+          <div class="col-7">
+            {{ persona.datos?.ci ?? 'Sin cedula' }}
+          </div>
+        </div>
+
+        <!-- NOMBRE -->
+        <div class="row mb-3">
+          <div class="col-5 fw-semibold">
+            Nombre:
+          </div>
+
+          <div class="col-7">
+            {{ persona.nombre }}
+          </div>
+        </div>
+
+        <!-- APELLIDOS -->
+        <div class="row mb-3">
+          <div class="col-5 fw-semibold">
+            Apellidos:
+          </div>
+
+          <div class="col-7">
+            {{ persona.ap }}
+            {{ persona.am }}
+          </div>
+        </div>
+
+        <!-- TIPO PERSONAL -->
+        <div class="row mb-3">
+          <div class="col-5 fw-semibold">
+            Tipo Personal:
+          </div>
+
+          <div class="col-7">
+            {{ tipoPersonal() }}
+          </div>
+        </div>
+
+        <!-- TELEFONOS -->
+        <div class="row mb-3">
+          <div class="col-5 fw-semibold">
+            Telefonos:
+          </div>
+
+          <div class="col-7">
+
+            @if (persona.telefonos.length === 0) {
+
+            <span>
+              Sin telefonos
+            </span>
+
+            } @else {
+
+            @for (
+              telefono of persona.telefonos;
+              track telefono.id.numero
+            ) {
+
+            <div>
+              {{ telefono.id.numero }}
+            </div>
+
+            }
+
+            }
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BOTONES -->
+      <div class="modal-footer justify-content-center no-imprimir">
+
+        <button type="button" class="btn btn-primary"
+          (click)="imprimir()">
+
+          <i class="bi bi-printer"></i>
+          Imprimir
+
+        </button>
+
+        <button type="button" class="btn btn-secondary"
+          (click)="cerrarModal()">
+
+          Cerrar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

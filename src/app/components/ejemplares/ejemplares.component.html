@@ -1,0 +1,644 @@
+<div
+  class="container-fluid h-100 d-flex flex-column overflow-hidden"
+  style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-3 flex-shrink-0">
+    <h2 class="fw-bold">
+      Gestión De Ejemplares
+    </h2>
+  </div>
+
+  <!-- FILTROS DE TEXTOS -->
+  <div class="row g-3 align-items-end mb-3 flex-shrink-0">
+
+    <!-- TITULO -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">
+        Buscar por título
+      </label>
+
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese un título"
+        [(ngModel)]="filtroTitulo"
+        (keyup.enter)="buscarTitulo()">
+    </div>
+
+    <!-- EDITORIAL -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Editorial
+      </label>
+
+      <select
+        class="form-select"
+        [(ngModel)]="editorialSeleccionada"
+        (ngModelChange)="cambiarFiltroTexto()">
+
+        <option [ngValue]="null">
+          Todas
+        </option>
+
+        @for (editorial of editoriales; track editorial.code) {
+          <option [ngValue]="editorial.code">
+            {{ editorial.nombre }}
+          </option>
+        }
+
+      </select>
+    </div>
+
+    <!-- AREA -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Área
+      </label>
+
+      <select
+        class="form-select"
+        [(ngModel)]="areaSeleccionada"
+        (ngModelChange)="cambiarFiltroTexto()">
+
+        <option [ngValue]="null">
+          Todas
+        </option>
+
+        @for (area of areas; track area.coda) {
+          <option [ngValue]="area.coda">
+            {{ area.nombre }}
+          </option>
+        }
+
+      </select>
+    </div>
+
+    <!-- TIPO -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Tipo
+      </label>
+
+      <select
+        class="form-select"
+        [(ngModel)]="tipoSeleccionado"
+        (ngModelChange)="cambiarFiltroTexto()">
+
+        <option [ngValue]="null">
+          Todos
+        </option>
+
+        @for (tipo of tipos; track tipo.codtipo) {
+          <option [ngValue]="tipo.codtipo">
+            {{ tipo.nombre }}
+          </option>
+        }
+
+      </select>
+    </div>
+
+    <!-- ESTADO TEXTO -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTexto"
+            id="textoActivo"
+            value="ACTIVOS"
+            [(ngModel)]="estadoTextoSeleccionado"
+            (ngModelChange)="cambiarFiltroTexto()">
+
+          <label
+            class="form-check-label"
+            for="textoActivo">
+            Activos
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTexto"
+            id="textoBaja"
+            value="BAJAS"
+            [(ngModel)]="estadoTextoSeleccionado"
+            (ngModelChange)="cambiarFiltroTexto()">
+
+          <label
+            class="form-check-label"
+            for="textoBaja">
+            Bajas
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoTexto"
+            id="textoTodos"
+            value="TODOS"
+            [(ngModel)]="estadoTextoSeleccionado"
+            (ngModelChange)="cambiarFiltroTexto()">
+
+          <label
+            class="form-check-label"
+            for="textoTodos">
+            Todos
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TABLA DE TEXTOS -->
+  <div class="card shadow-sm border-0 mb-3 flex-shrink-0">
+
+    <div class="card-body p-0">
+
+      <div class="table-responsive">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="text-center py-2">
+                Seleccionar
+              </th>
+
+              <th class="py-2">
+                Título
+              </th>
+
+              <th class="py-2">
+                Área
+              </th>
+
+              <th class="py-2">
+                Editorial
+              </th>
+
+              <th class="py-2">
+                Tipo
+              </th>
+
+              <th class="text-center py-2">
+                Estado
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (texto of textosPaginados; track texto.codt) {
+
+              <tr
+                style="cursor: pointer;"
+                [class.table-primary]="textoSeleccionado?.codt === texto.codt"
+                (click)="seleccionarTexto(texto)">
+
+                <!-- SELECCIONAR -->
+                <td class="text-center">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="textoSeleccionado"
+                    [checked]="textoSeleccionado?.codt === texto.codt"
+                    (change)="seleccionarTexto(texto)">
+                </td>
+
+                <!-- TITULO -->
+                <td>
+                  {{ texto.titulo }}
+                </td>
+
+                <!-- AREA -->
+                <td>
+                  {{ texto.nombreArea }}
+                </td>
+
+                <!-- EDITORIAL -->
+                <td>
+                  {{ texto.nombreEditorial }}
+                </td>
+
+                <!-- TIPO -->
+                <td>
+                  {{ obtenerTipoTexto(texto.codt) }}
+                </td>
+
+                <!-- ESTADO -->
+                <td class="text-center">
+
+                  @if (texto.estado === 1) {
+                    <span class="badge text-bg-success">
+                      Activo
+                    </span>
+                  } @else {
+                    <span class="badge text-bg-secondary">
+                      Baja
+                    </span>
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION TEXTOS -->
+      <div class="d-flex justify-content-center align-items-center gap-2 p-2 border-top">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnteriorTextos()"
+          [disabled]="paginaTextoActual === 1">
+          &lt;&lt;
+        </button>
+
+        @for (pagina of paginasTextos; track pagina) {
+
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-decoration-none p-1"
+            [class.fw-bold]="paginaTextoActual === pagina"
+            [class.text-primary]="paginaTextoActual === pagina"
+            [class.text-dark]="paginaTextoActual !== pagina"
+            (click)="irPaginaTextos(pagina)">
+            {{ pagina }}
+          </button>
+
+        }
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguienteTextos()"
+          [disabled]="paginaTextoActual === totalPaginasTextos || totalPaginasTextos === 0">
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- DETALLE DE EJEMPLARES -->
+  <div class="card shadow-sm border-0">
+
+    <div class="card-body p-2">
+
+      @if (textoSeleccionado) {
+
+        <!-- CONTROLES -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+
+          <div class="d-flex align-items-center flex-wrap gap-3">
+
+            <span>
+              Texto:
+              <strong>
+                {{ textoSeleccionado.titulo }}
+              </strong>
+            </span>
+
+            <div class="d-flex align-items-center gap-2">
+
+              <span class="fw-semibold">
+                Estado:
+              </span>
+
+              <div class="form-check mb-0">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="estadoEjemplar"
+                  id="ejemplarActivo"
+                  value="ACTIVOS"
+                  [(ngModel)]="estadoEjemplarSeleccionado"
+                  (ngModelChange)="cambiarFiltroEjemplar()">
+
+                <label
+                  class="form-check-label"
+                  for="ejemplarActivo">
+                  Activos
+                </label>
+              </div>
+
+              <div class="form-check mb-0">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="estadoEjemplar"
+                  id="ejemplarBaja"
+                  value="BAJAS"
+                  [(ngModel)]="estadoEjemplarSeleccionado"
+                  (ngModelChange)="cambiarFiltroEjemplar()">
+
+                <label
+                  class="form-check-label"
+                  for="ejemplarBaja">
+                  Bajas
+                </label>
+              </div>
+
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            [disabled]="textoSeleccionado.estado !== 1"
+            (click)="abrirNuevoEjemplar()">
+
+            <i class="bi bi-plus-lg"></i>
+            Nuevo Ejemplar
+          </button>
+
+        </div>
+
+        <!-- TABLA EJEMPLARES -->
+        <div
+          class="table-responsive border rounded"
+          style="max-height: 150px; overflow-y: auto;">
+
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th class="text-center py-1">
+                  Cod. Inv.
+                </th>
+
+                <th class="text-center py-1">
+                  Disponible
+                </th>
+
+                <th class="text-center py-1">
+                  Estado
+                </th>
+
+                <th class="text-center py-1">
+                  Acciones
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (ejemplar of ejemplaresPaginados; track ejemplar.codinv) {
+
+                <tr>
+
+                  <!-- CODINV -->
+                  <td class="text-center py-1">
+                    {{ ejemplar.codinv }}
+                  </td>
+
+                  <!-- DISPONIBLE -->
+                  <td class="text-center py-1">
+
+                    @if (ejemplar.disponible === 1) {
+                      <span class="badge text-bg-success">
+                        Sí
+                      </span>
+                    } @else {
+                      <span class="badge text-bg-secondary">
+                        No
+                      </span>
+                    }
+
+                  </td>
+
+                  <!-- ESTADO -->
+                  <td class="text-center py-1">
+
+                    @if (ejemplar.estado === 1) {
+                      <span class="badge text-bg-success">
+                        Activo
+                      </span>
+                    } @else {
+                      <span class="badge text-bg-secondary">
+                        Baja
+                      </span>
+                    }
+
+                  </td>
+
+                  <!-- ACCIONES -->
+                  <td class="text-center py-1">
+
+                    <!-- EDITAR -->
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary me-2 py-0"
+                      (click)="abrirEditarEjemplar(ejemplar)">
+                      Editar
+                    </button>
+
+                    <!-- DESACTIVAR -->
+                    @if (ejemplar.estado === 1) {
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger py-0"
+                        (click)="solicitarDesactivar(ejemplar)">
+                        Desactivar
+                      </button>
+
+                    } @else {
+
+                      <!-- ACTIVAR -->
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success py-0"
+                        (click)="solicitarActivar(ejemplar)">
+                        Activar
+                      </button>
+
+                    }
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-2">
+                    No existen ejemplares para este texto.
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- PAGINACION -->
+        <div class="d-flex justify-content-center align-items-center gap-2 mt-1">
+
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-dark text-decoration-none p-0"
+            (click)="paginaAnteriorEjemplares()"
+            [disabled]="paginaEjemplarActual === 1">
+            &lt;&lt;
+          </button>
+
+          @for (pagina of paginasEjemplares; track pagina) {
+
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-decoration-none p-0"
+              [class.fw-bold]="paginaEjemplarActual === pagina"
+              [class.text-primary]="paginaEjemplarActual === pagina"
+              [class.text-dark]="paginaEjemplarActual !== pagina"
+              (click)="irPaginaEjemplares(pagina)">
+              {{ pagina }}
+            </button>
+
+          }
+
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-dark text-decoration-none p-0"
+            (click)="paginaSiguienteEjemplares()"
+            [disabled]="paginaEjemplarActual === totalPaginasEjemplares || totalPaginasEjemplares === 0">
+            &gt;&gt;
+          </button>
+
+        </div>
+
+      } @else {
+
+        <div class="text-center text-muted py-2">
+          Seleccione un texto para gestionar sus ejemplares.
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+  <!-- CONFIRMACION ACTIVAR / DESACTIVAR -->
+  @if (mostrarConfirmacion) {
+
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+      <div
+        class="modal-dialog modal-dialog-centered"
+        style="max-width: 400px;">
+
+        <div class="modal-content">
+
+          <!-- ENCABEZADO -->
+          <div class="modal-header">
+
+            <h5 class="modal-title">
+              Confirmación
+            </h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              (click)="cerrarConfirmacion()">
+            </button>
+
+          </div>
+
+          <!-- CUERPO -->
+          <div class="modal-body text-center">
+
+            @if (accionSeleccionada === 'desactivar') {
+
+              ¿Está seguro de desactivar el ejemplar con Nro. Inventario
+              <strong>{{ ejemplarSeleccionado?.codinv }}</strong>?
+
+            } @else if (accionSeleccionada === 'activar') {
+
+              ¿Está seguro de activar el ejemplar con Nro. Inventario
+              <strong>{{ ejemplarSeleccionado?.codinv }}</strong>?
+
+            }
+
+            @if (errorAccion) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-2 mt-3 small">
+                {{ errorAccion }}
+              </div>
+            }
+
+          </div>
+
+          <!-- BOTONES -->
+          <div class="modal-footer justify-content-center">
+
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              (click)="confirmarAccion()">
+              Confirmar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary px-4"
+              (click)="cerrarConfirmacion()">
+              Cancelar
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- NUEVO EJEMPLAR -->
+  <app-nuevo-ejemplar
+    [mostrar]="mostrarNuevoEjemplar"
+    [texto]="textoSeleccionado"
+    (cerrar)="cerrarNuevoEjemplar()"
+    (creado)="ejemplarCreado()">
+  </app-nuevo-ejemplar>
+
+  <!-- EDITAR EJEMPLAR -->
+  <app-editar-ejemplar
+    [mostrar]="mostrarEditarEjemplar"
+    [ejemplar]="ejemplarEditar"
+    (cerrar)="cerrarEditarEjemplar()"
+    (actualizado)="ejemplarActualizado()">
+  </app-editar-ejemplar>
+
+</div>

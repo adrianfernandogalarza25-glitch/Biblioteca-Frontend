@@ -1,0 +1,422 @@
+@if (mostrar && personaEditar) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 500px;">
+
+    <div
+      class="modal-content"
+      style="height: 90vh; max-height: 610px;">
+
+      <form
+        class="h-100 d-flex flex-column"
+        (ngSubmit)="solicitarModificar()"
+        (keydown.enter)="$event.preventDefault()"
+        (input)="limpiarErrores()"
+        (change)="limpiarErrores()">
+
+        <!-- ENCABEZADO -->
+        <div class="modal-header">
+
+          <h5 class="modal-title">
+            Modificar Datos de la Persona
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            (click)="cerrarModal()">
+          </button>
+
+        </div>
+
+        <!-- CUERPO -->
+        <div class="modal-body overflow-auto flex-grow-1">
+
+          <!-- CEDULA -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Cédula:
+            </label>
+
+            <div class="col-8">
+
+              <input
+                type="number"
+                class="form-control"
+                name="cedula"
+                placeholder="Sin cédula"
+                [(ngModel)]="cedulaEditar">
+
+              @if (errorCedula) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorCedula }}
+                </div>
+              }
+
+            </div>
+
+          </div>
+
+          <!-- NOMBRE -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Nombre:
+            </label>
+
+            <div class="col-8">
+
+              <input
+                type="text"
+                class="form-control"
+                name="nombre"
+                [(ngModel)]="personaEditar.nombre">
+
+              @if (errorNombre) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorNombre }}
+                </div>
+              }
+
+            </div>
+
+          </div>
+
+          <!-- APELLIDO PATERNO -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Ap. Paterno:
+            </label>
+
+            <div class="col-8">
+
+              <input
+                type="text"
+                class="form-control"
+                name="ap"
+                [(ngModel)]="personaEditar.ap">
+
+            </div>
+
+          </div>
+
+          <!-- APELLIDO MATERNO -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Ap. Materno:
+            </label>
+
+            <div class="col-8">
+
+              <input
+                type="text"
+                class="form-control"
+                name="am"
+                [(ngModel)]="personaEditar.am">
+
+              @if (errorApellido) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorApellido }}
+                </div>
+              }
+
+            </div>
+
+          </div>
+
+          <!-- GENERO -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Género:
+            </label>
+
+            <div class="col-8">
+
+              <div class="d-flex gap-4 pt-2">
+
+                <div class="form-check">
+
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="genero"
+                    id="masculinoEditar"
+                    value="M"
+                    [(ngModel)]="personaEditar.genero">
+
+                  <label
+                    class="form-check-label"
+                    for="masculinoEditar">
+                    Masculino
+                  </label>
+
+                </div>
+
+                <div class="form-check">
+
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="genero"
+                    id="femeninoEditar"
+                    value="F"
+                    [(ngModel)]="personaEditar.genero">
+
+                  <label
+                    class="form-check-label"
+                    for="femeninoEditar">
+                    Femenino
+                  </label>
+
+                </div>
+
+              </div>
+
+              @if (errorGenero) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorGenero }}
+                </div>
+              }
+
+            </div>
+
+          </div>
+
+          <!-- TIPO PERSONAL -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Tipo Personal:
+            </label>
+
+            <div class="col-8">
+
+              <select
+                class="form-select"
+                name="Tipoper"
+                [(ngModel)]="personaEditar.tipoper">
+
+                <option value="">
+                  Seleccione
+                </option>
+
+                <option value="A">
+                  Administrativo
+                </option>
+
+                <option value="P">
+                  Público
+                </option>
+
+              </select>
+
+              @if (errorTipo) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                  {{ errorTipo }}
+                </div>
+              }
+
+            </div>
+
+          </div>
+
+          <!-- FOTO -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Foto:
+            </label>
+
+            <div class="col-8">
+
+              <input
+                type="file"
+                class="form-control"
+                accept="image/*"
+                (change)="seleccionarFoto($event)">
+
+            </div>
+
+          </div>
+
+          <!-- TELEFONOS -->
+          <div class="row mb-2 align-items-start">
+
+            <label class="col-4 col-form-label fw-semibold">
+              Teléfonos:
+            </label>
+
+            <div class="col-8">
+
+              <div class="input-group mb-1">
+
+                <input
+                  type="number"
+                  class="form-control"
+                  name="nuevoTelefono"
+                  placeholder="Número telefónico"
+                  [(ngModel)]="nuevoTelefono">
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="agregarTelefono()"
+                  [disabled]="nuevoTelefono === null || nuevoTelefono <= 0">
+
+                  <i class="bi bi-plus-lg"></i>
+
+                </button>
+
+              </div>
+
+              @if (errorTelefono) {
+                <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mb-1 small">
+                  {{ errorTelefono }}
+                </div>
+              }
+
+              <div
+                class="border rounded p-2"
+                style="height: 75px; overflow-y: auto;">
+
+                @if (personaEditar.telefonos.length === 0) {
+
+                  <div class="text-center text-muted py-2">
+                    Sin teléfonos registrados
+                  </div>
+
+                } @else {
+
+                  @for (
+                    telefono of personaEditar.telefonos;
+                    track telefono.id.numero
+                  ) {
+
+                    <div class="d-flex justify-content-between align-items-center py-1">
+
+                      <span>
+                        {{ telefono.id.numero }}
+                      </span>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="eliminarTelefono(telefono.id.numero)">
+
+                        <i class="bi bi-trash"></i>
+
+                      </button>
+
+                    </div>
+
+                  }
+
+                }
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- BOTONES -->
+        <div class="modal-footer justify-content-center py-2 flex-shrink-0">
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4">
+            Modificar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            (click)="cerrarModal()">
+            Cerrar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- MODAL CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Confirmar modificación
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cancelarConfirmacion()">
+        </button>
+
+      </div>
+
+      <div class="modal-body text-center">
+        ¿Está seguro de modificar los datos de esta persona?
+      </div>
+
+      <div class="modal-footer justify-content-center">
+
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="confirmarModificar()">
+          Confirmar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

@@ -1,0 +1,32 @@
+.solo-imprimir {
+  display: none;
+}
+
+@media print {
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #detalleImprimir,
+  #detalleImprimir * {
+    visibility: visible !important;
+  }
+
+  #detalleImprimir {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .solo-imprimir {
+    display: block !important;
+  }
+}

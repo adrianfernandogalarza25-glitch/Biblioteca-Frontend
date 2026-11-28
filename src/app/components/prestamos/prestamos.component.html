@@ -1,0 +1,690 @@
+<div
+  class="container-fluid h-100 d-flex flex-column overflow-hidden"
+  style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-3 flex-shrink-0">
+    <h2 class="fw-bold">
+      Gestión Préstamos de Ejemplares
+    </h2>
+  </div>
+
+  <!-- MENSAJE DE ERROR DEL BACKEND -->
+  @if (mensajeError) {
+    <div
+      class="alert alert-danger alert-dismissible fade show py-2 flex-shrink-0"
+      role="alert">
+      {{ mensajeError }}
+      <button
+        type="button"
+        class="btn-close py-2"
+        (click)="mensajeError = ''">
+      </button>
+    </div>
+  }
+
+  <!-- FILTROS DE PRESTAMOS -->
+  <div class="row g-3 align-items-end mb-3 flex-shrink-0">
+
+    <!-- FECHA INICIO -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Fecha Inicio
+      </label>
+
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="filtroFechaInicio"
+        (ngModelChange)="cambiarFiltroPrestamo()">
+    </div>
+
+    <!-- FECHA FIN -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Fecha Fin
+      </label>
+
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="filtroFechaFin"
+        (ngModelChange)="cambiarFiltroPrestamo()">
+    </div>
+
+    <!-- ESTUDIANTE -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">
+        Estudiante
+      </label>
+
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese nombre o apellido"
+        [(ngModel)]="filtroEstudiante"
+        (keyup.enter)="buscarEstudiante()">
+    </div>
+
+    <!-- ESTADO PRESTAMO -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoPrestamo"
+            id="prestamoActivo"
+            value="ACTIVOS"
+            [(ngModel)]="estadoPrestamoSeleccionado"
+            (ngModelChange)="cambiarFiltroPrestamo()">
+
+          <label
+            class="form-check-label"
+            for="prestamoActivo">
+            Activos
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoPrestamo"
+            id="prestamoBaja"
+            value="BAJAS"
+            [(ngModel)]="estadoPrestamoSeleccionado"
+            (ngModelChange)="cambiarFiltroPrestamo()">
+
+          <label
+            class="form-check-label"
+            for="prestamoBaja">
+            Bajas
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoPrestamo"
+            id="prestamoTodos"
+            value="TODOS"
+            [(ngModel)]="estadoPrestamoSeleccionado"
+            (ngModelChange)="cambiarFiltroPrestamo()">
+
+          <label
+            class="form-check-label"
+            for="prestamoTodos">
+            Todos
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- NUEVO PRESTAMO -->
+    <div class="col-md-2 text-end">
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="abrirNuevoPrestamo()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo Préstamo
+      </button>
+    </div>
+
+  </div>
+
+  <!-- TABLA DE PRESTAMOS -->
+  <div class="card shadow-sm border-0 mb-3 flex-shrink-0">
+
+    <div class="card-body p-0">
+
+      <div class="table-responsive">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="text-center py-2">
+                Seleccionar
+              </th>
+
+              <th class="py-2">
+                CodPres.
+              </th>
+
+              <th class="py-2">
+                Fecha
+              </th>
+
+              <th class="py-2">
+                Estudiante
+              </th>
+
+              <th class="py-2">
+                F. Inicio
+              </th>
+
+              <th class="py-2">
+                F. Fin
+              </th>
+
+              <th class="py-2">
+                Tipo Pres.
+              </th>
+
+              <th class="text-center py-2">
+                Estado
+              </th>
+
+              <th class="text-center py-2">
+                Acciones
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (prestamo of prestamosPaginados; track prestamo.codp) {
+
+              <tr
+                style="cursor: pointer;"
+                [class.table-primary]="prestamoSeleccionado?.codp === prestamo.codp"
+                (click)="seleccionarPrestamo(prestamo)">
+
+                <!-- SELECCIONAR -->
+                <td class="text-center">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="prestamoSeleccionado"
+                    [checked]="prestamoSeleccionado?.codp === prestamo.codp"
+                    (change)="seleccionarPrestamo(prestamo)">
+                </td>
+
+                <!-- CODPRES -->
+                <td>
+                  {{ prestamo.codp }}
+                </td>
+
+                <!-- FECHA -->
+                <td>
+                  {{ prestamo.fecha }}
+                </td>
+
+                <!-- ESTUDIANTE -->
+                <td>
+                  {{ obtenerNombreCompleto(prestamo) }}
+                </td>
+
+                <!-- F. INICIO -->
+                <td>
+                  {{ prestamo.fini }}
+                </td>
+
+                <!-- F. FIN -->
+                <td>
+                  {{ prestamo.ffin }}
+                </td>
+
+                <!-- TIPO PRES -->
+                <td>
+                  {{ obtenerTipoPrestamo(prestamo.tipopres) }}
+                </td>
+
+                <!-- ESTADO -->
+                <td class="text-center">
+
+                  @if (prestamo.estado === 1) {
+                    <span class="badge text-bg-success">
+                      Activo
+                    </span>
+                  } @else {
+                    <span class="badge text-bg-secondary">
+                      Baja
+                    </span>
+                  }
+
+                </td>
+
+                <!-- ACCIONES -->
+                <td class="text-center">
+
+                  <!-- DESACTIVAR (SIN BOTON ACTIVAR EN BAJAS) -->
+                  @if (prestamo.estado === 1) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger me-2 py-0"
+                      (click)="$event.stopPropagation(); solicitarDesactivar(prestamo)">
+                      Desactivar
+                    </button>
+                  }
+
+                  <!-- IMPRIMIR -->
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary py-0"
+                    title="Imprimir"
+                    (click)="$event.stopPropagation(); verComprobante(prestamo)">
+                    <i class="bi bi-printer-fill"></i>
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="9" class="text-center text-muted py-2">
+                  No se encontraron préstamos con los filtros seleccionados.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION PRESTAMOS -->
+      <div class="d-flex justify-content-center align-items-center gap-2 p-2 border-top">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnteriorPrestamos()"
+          [disabled]="paginaPrestamoActual === 1">
+          &lt;&lt;
+        </button>
+
+        @for (pagina of paginasPrestamos; track pagina) {
+
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-decoration-none p-1"
+            [class.fw-bold]="paginaPrestamoActual === pagina"
+            [class.text-primary]="paginaPrestamoActual === pagina"
+            [class.text-dark]="paginaPrestamoActual !== pagina"
+            (click)="irPaginaPrestamos(pagina)">
+            {{ pagina }}
+          </button>
+
+        }
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguientePrestamos()"
+          [disabled]="paginaPrestamoActual === totalPaginasPrestamos || totalPaginasPrestamos === 0">
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- DETALLE DE PRESTAMO -->
+  <div class="card shadow-sm border-0">
+
+    <div class="card-body py-3">
+
+      <div class="mx-auto w-100" style="max-width: 750px;">
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold">
+            DETALLE DE PRESTAMO:
+          </span>
+
+          @if (prestamoSeleccionado) {
+            <span class="small text-muted">
+              Préstamo: <strong>#{{ prestamoSeleccionado.codp }}</strong> |
+              Estudiante: <strong>{{ obtenerNombreCompleto(prestamoSeleccionado) }}</strong>
+            </span>
+          }
+        </div>
+
+        <div class="table-responsive border rounded">
+
+          <table class="table table-sm table-hover align-middle mb-0">
+
+            <thead class="table-light">
+              <tr>
+                <th class="text-center py-2" style="width: 120px;">
+                  Cod. Inv.
+                </th>
+                <th class="py-2">
+                  Título Ejemplar
+                </th>
+                <th class="text-center py-2" style="width: 140px;">
+                  Estado
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (detalle of detallesPrestamo; track detalle.codinv) {
+
+                <tr>
+
+                  <!-- COD. INV. -->
+                  <td class="text-center fw-semibold py-1">
+                    {{ detalle.codinv }}
+                  </td>
+
+                  <!-- TITULO EJEMPLAR -->
+                  <td class="py-1">
+                    {{ detalle.titulo || 'Ejemplar' }}
+                  </td>
+
+                  <!-- ESTADO -->
+                  <td class="text-center py-1">
+                    @if (detalle.estado === 1) {
+                      <span class="badge text-bg-warning">
+                        Prestado
+                      </span>
+                    } @else {
+                      <span class="badge text-bg-success">
+                        Devuelto
+                      </span>
+                    }
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-3">
+                    @if (!prestamoSeleccionado) {
+                      Seleccione un préstamo de la lista superior para ver sus ejemplares.
+                    } @else {
+                      No existen ejemplares para este préstamo.
+                    }
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- CONFIRMACION DAR DE BAJA -->
+  @if (mostrarConfirmacion) {
+
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+      <div
+        class="modal-dialog modal-dialog-centered"
+        style="max-width: 400px;">
+
+        <div class="modal-content">
+
+          <!-- ENCABEZADO -->
+          <div class="modal-header">
+
+            <h5 class="modal-title">
+              Confirmación
+            </h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              (click)="cerrarConfirmacion()">
+            </button>
+
+          </div>
+
+          <!-- CUERPO -->
+          <div class="modal-body text-center">
+
+            ¿Está seguro de desactivar el préstamo Nro.
+            <strong>{{ prestamoAccion?.codp }}</strong>?
+
+          </div>
+
+          <!-- BOTONES -->
+          <div class="modal-footer justify-content-center">
+
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              [disabled]="procesandoBaja"
+              (click)="confirmarAccion()">
+              Confirmar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary px-4"
+              (click)="cerrarConfirmacion()">
+              Cancelar
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- COMPROBANTE DE PRESTAMO -->
+  @if (mostrarComprobante && prestamoComprobante) {
+
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+          <!-- ENCABEZADO -->
+          <div class="modal-header">
+
+            <h5 class="modal-title fw-bold">
+              Comprobante de Préstamo #{{ prestamoComprobante.codp }}
+            </h5>
+
+            <button
+              type="button"
+              class="btn-close d-print-none"
+              (click)="cerrarComprobante()">
+            </button>
+
+          </div>
+
+          <!-- CUERPO -->
+          <div class="modal-body">
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <strong>Estudiante:</strong>
+                {{ obtenerNombreCompleto(prestamoComprobante) }}
+              </div>
+
+              <div class="col-md-6">
+                <strong>CI:</strong>
+                {{ prestamoComprobante.ci }}
+              </div>
+
+              <div class="col-md-4">
+                <strong>Fecha:</strong>
+                {{ prestamoComprobante.fecha }}
+              </div>
+
+              <div class="col-md-4">
+                <strong>Fecha Inicio:</strong>
+                {{ prestamoComprobante.fini }}
+              </div>
+
+              <div class="col-md-4">
+                <strong>Fecha Fin:</strong>
+                {{ prestamoComprobante.ffin }}
+              </div>
+
+              <div class="col-md-4">
+                <strong>Tipo Préstamo:</strong>
+                {{ obtenerTipoPrestamo(prestamoComprobante.tipopres) }}
+              </div>
+
+              <div class="col-md-4">
+                <strong>Atendido por:</strong>
+                {{ prestamoComprobante.nombreUsuario }}
+              </div>
+
+              <div class="col-md-4">
+                <strong>Estado:</strong>
+                @if (prestamoComprobante.estado === 1) {
+                  <span class="badge text-bg-success ms-1">
+                    Activo
+                  </span>
+                } @else {
+                  <span class="badge text-bg-secondary ms-1">
+                    Baja
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div class="table-responsive border rounded">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="text-center py-1">
+                      Cod.Inv.
+                    </th>
+                    <th class="py-1">
+                      Título Ejemplar
+                    </th>
+                    <th class="text-center py-1">
+                      Estado
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (det of detallesComprobante; track det.codinv) {
+                    <tr>
+                      <td class="text-center py-1">
+                        {{ det.codinv }}
+                      </td>
+                      <td class="py-1">
+                        {{ det.titulo }}
+                      </td>
+                      <td class="text-center py-1">
+                        {{ det.estado === 1 ? 'Prestado' : 'Devuelto' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <!-- BOTONES -->
+          <div class="modal-footer justify-content-center d-print-none">
+
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              (click)="imprimirComprobante()">
+              <i class="bi bi-printer-fill me-1"></i>
+              Imprimir
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary px-4"
+              (click)="cerrarComprobante()">
+              Cerrar
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- NUEVO PRESTAMO -->
+  <app-nuevo-prestamo
+    [mostrar]="mostrarNuevoPrestamo"
+    (cerrar)="cerrarNuevoPrestamo()"
+    (creado)="prestamoCreado($event)">
+  </app-nuevo-prestamo>
+
+  <!-- MENSAJE DE GUARDADO -->
+  @if (mensajeDeGuardado) {
+
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+      <div
+        class="modal-dialog modal-dialog-centered"
+        style="max-width: 400px;">
+
+        <div class="modal-content">
+
+          <div class="modal-body text-center py-4">
+            <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+            <strong>
+              Se registró el préstamo con éxito
+            </strong>
+          </div>
+
+          <div class="modal-footer justify-content-center">
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              (click)="cerrarMensajeDeGuardado()">
+              Listo
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  }
+
+</div>

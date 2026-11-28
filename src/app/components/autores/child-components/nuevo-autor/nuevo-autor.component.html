@@ -1,0 +1,294 @@
+@if (mostrar && !mostrarExito) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 450px;">
+
+    <div class="modal-content">
+
+      <form
+        (ngSubmit)="guardarAutor()"
+        (input)="limpiarError()"
+        (change)="limpiarError()">
+
+        <!-- ENCABEZADO -->
+        <div class="modal-header">
+
+          <h5 class="modal-title">
+            Nuevo Autor
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            (click)="cerrarModal()">
+          </button>
+
+        </div>
+
+        <!-- CUERPO -->
+        <div class="modal-body">
+
+          <!-- NOMBRE -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Nombre
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              name="nombre"
+              maxlength="60"
+              placeholder="Ingrese el nombre"
+              [(ngModel)]="nombre">
+
+            @if (errorNombre) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                {{ errorNombre }}
+              </div>
+            }
+
+          </div>
+
+          <!-- APELLIDO PATERNO -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Apellido Paterno
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              name="ap"
+              maxlength="40"
+              placeholder="Ingrese el apellido paterno"
+              [(ngModel)]="ap">
+
+            @if (errorAp) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                {{ errorAp }}
+              </div>
+            }
+
+          </div>
+
+          <!-- APELLIDO MATERNO -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Apellido Materno
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              name="am"
+              maxlength="40"
+              placeholder="Ingrese el apellido materno"
+              [(ngModel)]="am">
+
+            @if (errorAm) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                {{ errorAm }}
+              </div>
+            }
+
+            @if (errorApellido) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                {{ errorApellido }}
+              </div>
+            }
+
+          </div>
+
+          <!-- GENERO -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Género
+            </label>
+
+            <select
+              class="form-select"
+              name="genero"
+              [(ngModel)]="genero">
+
+              <option value="">
+                Seleccione
+              </option>
+
+              <option value="M">
+                Masculino
+              </option>
+
+              <option value="F">
+                Femenino
+              </option>
+
+            </select>
+
+            @if (errorGenero) {
+              <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+                {{ errorGenero }}
+              </div>
+            }
+
+          </div>
+
+          @if (mensajeError) {
+            <div class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-2 small">
+              {{ mensajeError }}
+            </div>
+          }
+
+        </div>
+
+        <!-- BOTONES -->
+        <div class="modal-footer justify-content-center">
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4">
+            Guardar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            (click)="cerrarModal()">
+            Cancelar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- MODAL CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Confirmar registro
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cancelarConfirmacion()">
+        </button>
+
+      </div>
+
+      <div class="modal-body text-center">
+
+        ¿Está seguro de registrar al autor
+
+        <strong>
+          {{ ap }} {{ am }} {{ nombre }}
+        </strong>
+
+        ?
+
+      </div>
+
+      <div class="modal-footer justify-content-center">
+
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="confirmarCrearAutor()">
+          Confirmar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- MODAL EXITO -->
+@if (mostrarExito) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Registro exitoso
+        </h5>
+      </div>
+
+      <div class="modal-body text-center">
+        <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+        El autor se registró correctamente.
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="aceptarExito()">
+          Aceptar
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

@@ -1,0 +1,506 @@
+<div class="container-fluid h-100 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-3 flex-shrink-0">
+    <h2 class="fw-bold">
+      Gestión Devoluciones
+    </h2>
+  </div>
+
+  <!-- BARRA DE FILTROS -->
+  <div class="row g-3 align-items-end mb-3 flex-shrink-0">
+
+    <!-- [1] FECHA INICIO -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Fecha Inicio
+      </label>
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="fechaInicio"
+        (ngModelChange)="filtrarPrestamos()">
+    </div>
+
+    <!-- [2] FECHA FIN -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Fecha Fin
+      </label>
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="fechaFin"
+        (ngModelChange)="filtrarPrestamos()">
+    </div>
+
+    <!-- [3] ESTUDIANTE -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">
+        Estudiante
+      </label>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese nombre o apellido"
+        [(ngModel)]="filtroEstudiante"
+        (keyup.enter)="buscarPrestamos()">
+    </div>
+
+    <!-- [5] NRO. PRESTAMO -->
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">
+        Nro. Préstamo
+      </label>
+      <input
+        type="number"
+        class="form-control"
+        placeholder="Ej: 1"
+        [(ngModel)]="filtroNroPrestamo"
+        (keyup.enter)="buscarPrestamos()">
+    </div>
+
+    <!-- [4] PRESTADOS / DEVUELTOS -->
+    <div class="col-md-3">
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="filtroEstadoDevolucion"
+            id="radioPrestados"
+            value="PRESTADOS"
+            [(ngModel)]="filtroEstadoDevolucion"
+            (ngModelChange)="filtrarPrestamos()">
+          <label class="form-check-label" for="radioPrestados">
+            Prestados
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="filtroEstadoDevolucion"
+            id="radioDevueltos"
+            value="DEVUELTOS"
+            [(ngModel)]="filtroEstadoDevolucion"
+            (ngModelChange)="filtrarPrestamos()">
+          <label class="form-check-label" for="radioDevueltos">
+            Devueltos
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TABLA MAESTRA DE PRESTAMOS -->
+  <div class="card shadow-sm border-0 mb-3 flex-shrink-0">
+
+    <div class="card-body p-0">
+
+      <div class="table-responsive">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="text-center py-2">
+                Seleccionar
+              </th>
+              <th class="py-2">
+                CodPres.
+              </th>
+              <th class="py-2">
+                Fecha
+              </th>
+              <th class="py-2">
+                Estudiante
+              </th>
+              <th class="py-2">
+                F. Inicio
+              </th>
+              <th class="py-2">
+                F. Fin
+              </th>
+              <th class="py-2">
+                Tipo Pres.
+              </th>
+              <th class="text-center py-2">
+                Estado
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (prestamo of prestamosPaginados; track prestamo.codp) {
+
+              <tr
+                style="cursor: pointer;"
+                [class.table-primary]="prestamoSeleccionado?.codp === prestamo.codp"
+                (click)="seleccionarPrestamo(prestamo)">
+
+                <!-- RADIO SELECCION -->
+                <td class="text-center">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="prestamoSeleccionado"
+                    [checked]="prestamoSeleccionado?.codp === prestamo.codp"
+                    (change)="seleccionarPrestamo(prestamo)">
+                </td>
+
+                <!-- CODPRES -->
+                <td>
+                  {{ prestamo.codp }}
+                </td>
+
+                <!-- FECHA -->
+                <td>
+                  {{ prestamo.fecha }}
+                </td>
+
+                <!-- ESTUDIANTE -->
+                <td>
+                  {{ obtenerNombreEstudiante(prestamo) }}
+                </td>
+
+                <!-- F. INICIO -->
+                <td>
+                  {{ prestamo.fini }}
+                </td>
+
+                <!-- F. FIN -->
+                <td>
+                  {{ prestamo.ffin }}
+                </td>
+
+                <!-- TIPO PRES -->
+                <td>
+                  {{ prestamo.tipopres === 1 ? 'En Sala' : 'Domicilio' }}
+                </td>
+
+                <!-- ESTADO -->
+                <td class="text-center">
+                  @if (prestamo.estado === 1) {
+                    <span class="badge text-bg-success">
+                      Activo
+                    </span>
+                  } @else {
+                    <span class="badge text-bg-secondary">
+                      Baja
+                    </span>
+                  }
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="8" class="text-center text-muted py-2">
+                  No se encontraron préstamos con los filtros seleccionados.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION -->
+      <div class="d-flex justify-content-center align-items-center gap-2 p-2 border-top">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="cambiarPagina(paginaActual - 1)"
+          [disabled]="paginaActual === 1">
+          &lt;&lt;
+        </button>
+
+        @for (pag of paginas; track pag) {
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-decoration-none p-1"
+            [class.fw-bold]="paginaActual === pag"
+            [class.text-primary]="paginaActual === pag"
+            [class.text-dark]="paginaActual !== pag"
+            (click)="cambiarPagina(pag)">
+            {{ pag }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="cambiarPagina(paginaActual + 1)"
+          [disabled]="paginaActual === totalPaginas || totalPaginas === 0">
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- DETALLE DE PRESTAMO -->
+  <div class="card shadow-sm border-0">
+
+    <div class="card-body py-3">
+
+      <div class="mx-auto w-100" style="max-width: 750px;">
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold">
+            DETALLE DE PRESTAMO:
+          </span>
+
+          @if (prestamoSeleccionado) {
+            <span class="small text-muted">
+              Préstamo: <strong>#{{ prestamoSeleccionado.codp }}</strong> |
+              Estudiante: <strong>{{ obtenerNombreEstudiante(prestamoSeleccionado) }}</strong>
+            </span>
+          }
+        </div>
+
+        <div class="table-responsive border rounded">
+
+          <table class="table table-sm table-hover align-middle mb-0">
+
+            <thead class="table-light">
+              <tr>
+                <th class="text-center py-2" style="width: 120px;">
+                  Cod. Inv.
+                </th>
+                <th class="py-2">
+                  Título Ejemplar
+                </th>
+                <th class="text-center py-2" style="width: 160px;">
+                  @if (pendientesDetalle.length > 0) {
+                    <div class="d-inline-flex align-items-center gap-2">
+                      <input
+                        class="form-check-input m-0"
+                        type="checkbox"
+                        title="Marcar todos los pendientes"
+                        [checked]="todosPendientesMarcados"
+                        (change)="toggleTodosPendientes($event)">
+                      <span>Estado</span>
+                    </div>
+                  } @else {
+                    <span>Estado</span>
+                  }
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (detalle of detallesPrestamo; track detalle.codinv) {
+
+                <tr>
+
+                  <!-- COD. INV. -->
+                  <td class="text-center fw-semibold py-1">
+                    {{ detalle.codinv }}
+                  </td>
+
+                  <!-- TITULO EJEMPLAR -->
+                  <td class="py-1">
+                    {{ detalle.titulo || 'Ejemplar' }}
+                  </td>
+
+                  <!-- CHECKBOX DEVOLUCION -->
+                  <td class="text-center py-1">
+                    @if (detalle.estado === 0) {
+                      <div class="d-inline-flex align-items-center gap-2">
+                        <input
+                          class="form-check-input m-0"
+                          type="checkbox"
+                          [checked]="true"
+                          disabled>
+                        <span class="badge text-bg-success">
+                          Devuelto
+                        </span>
+                      </div>
+                    } @else {
+                      <div class="d-inline-flex align-items-center gap-2">
+                        <input
+                          class="form-check-input m-0"
+                          type="checkbox"
+                          [checked]="estaMarcadoParaDevolver(detalle.codinv)"
+                          (change)="toggleEjemplar(detalle.codinv, $event)">
+                        <span class="badge text-bg-warning">
+                          Prestado
+                        </span>
+                      </div>
+                    }
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-3">
+                    Seleccione un préstamo de la lista superior para ver sus ejemplares.
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- ERRORES DEL BACKEND -->
+        @if (errorCodp) {
+          <div class="alert alert-danger py-2 mt-2 mb-0 text-center small">
+            {{ errorCodp }}
+          </div>
+        }
+
+        @if (errorEjemplares) {
+          <div class="alert alert-danger py-2 mt-2 mb-0 text-center small">
+            {{ errorEjemplares }}
+          </div>
+        }
+
+        @if (mensajeError) {
+          <div class="alert alert-danger py-2 mt-2 mb-0 text-center small">
+            {{ mensajeError }}
+          </div>
+        }
+
+        <!-- BOTON GUARDAR DEVOLUCION -->
+        @if (filtroEstadoDevolucion === 'PRESTADOS') {
+          <div class="text-center mt-3">
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              [disabled]="guardando"
+              (click)="guardarDevolucion()">
+              Guardar Devolución
+            </button>
+          </div>
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+    <div
+      class="modal-dialog modal-dialog-centered"
+      style="max-width: 400px;">
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">
+            Confirmación
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            [disabled]="guardando"
+            (click)="cancelarConfirmacion()">
+          </button>
+        </div>
+
+        <div class="modal-body text-center">
+          ¿Está seguro de registrar esta devolución?
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button
+            type="button"
+            class="btn btn-primary px-4"
+            [disabled]="guardando"
+            (click)="confirmarGuardarDevolucion()">
+            Confirmar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            [disabled]="guardando"
+            (click)="cancelarConfirmacion()">
+            Cancelar
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+<!-- MENSAJE DE GUARDADO -->
+@if (mensajeDeGuardado) {
+
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+    <div
+      class="modal-dialog modal-dialog-centered"
+      style="max-width: 400px;">
+
+      <div class="modal-content">
+
+        <div class="modal-body text-center py-4">
+          <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+          <strong>
+            Se registró la devolución con éxito
+          </strong>
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button
+            type="button"
+            class="btn btn-primary px-4"
+            (click)="cerrarMensajeDeGuardado()">
+            Listo
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

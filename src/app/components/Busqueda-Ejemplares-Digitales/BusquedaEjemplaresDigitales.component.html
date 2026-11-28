@@ -1,0 +1,241 @@
+<div class="container-fluid h-100 d-flex flex-column overflow-hidden p-0" style="min-height: 0; max-height: 100%;">
+
+  <!-- TITULO -->
+  <div class="mb-2 flex-shrink-0">
+    <h2 class="fw-bold mb-0">
+      Búsqueda de Ejemplares Digitales
+    </h2>
+  </div>
+
+  <!-- BLOQUE SUPERIOR: BUSCAR EJEMPLARES POR -->
+  <div class="card shadow-sm border-0 mb-2 flex-shrink-0">
+    <div class="card-body py-2 px-3">
+
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">
+          Buscar Ejemplares por :
+        </h6>
+
+        @if (hayFiltrosActivos) {
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary py-0 px-2"
+          (click)="limpiarFiltros()">
+          Limpiar filtros
+        </button>
+        }
+      </div>
+
+      <div class="row g-2">
+
+        <!-- TITULO -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small mb-1" for="filtroTitulo">
+            Título:
+          </label>
+          <input
+            id="filtroTitulo"
+            type="text"
+            class="form-control form-control-sm"
+            placeholder="Buscar por título..."
+            [(ngModel)]="filtroTitulo"
+            (ngModelChange)="alCambiarFiltro()">
+        </div>
+
+        <!-- AUTOR -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small mb-1" for="filtroAutor">
+            Autor:
+          </label>
+          <input
+            id="filtroAutor"
+            type="text"
+            class="form-control form-control-sm"
+            placeholder="Buscar por autor..."
+            [(ngModel)]="filtroAutor"
+            (ngModelChange)="alCambiarFiltro()">
+        </div>
+
+        <!-- AREAS -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold small mb-1" for="filtroArea">
+            Áreas:
+          </label>
+          <select
+            id="filtroArea"
+            class="form-select form-select-sm"
+            [(ngModel)]="filtroCoda"
+            (ngModelChange)="alCambiarFiltro()">
+            <option [ngValue]="null">Seleccionar una Área ..</option>
+            @for (area of areas; track area.coda) {
+            <option [ngValue]="area.coda">
+              {{ area.nombre }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <!-- EDITORIALES -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold small mb-1" for="filtroEditorial">
+            Editoriales:
+          </label>
+          <select
+            id="filtroEditorial"
+            class="form-select form-select-sm"
+            [(ngModel)]="filtroCode"
+            (ngModelChange)="alCambiarFiltro()">
+            <option [ngValue]="null">Seleccionar una Editorial ..</option>
+            @for (editorial of editoriales; track editorial.code) {
+            <option [ngValue]="editorial.code">
+              {{ editorial.nombre }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <!-- TIPOS -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold small mb-1" for="filtroTipo">
+            Tipos:
+          </label>
+          <select
+            id="filtroTipo"
+            class="form-select form-select-sm"
+            [(ngModel)]="filtroCodtipo"
+            (ngModelChange)="alCambiarFiltro()">
+            <option [ngValue]="null">Seleccionar un Tipo ..</option>
+            @for (tipo of tiposDigitales; track tipo.codtipo) {
+            <option [ngValue]="tipo.codtipo">
+              {{ tipo.nombre }}
+            </option>
+            }
+          </select>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BLOQUE INFERIOR: RESULTADOS DE BUSQUEDA -->
+  <div class="card shadow-sm border-0 flex-grow-1 d-flex flex-column overflow-hidden" style="min-height: 0;">
+    <div class="card-body py-2 px-3 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+      <!-- ENCABEZADO Y CANTIDADES ENCONTRADAS -->
+      <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
+        <h6 class="fw-bold mb-0">
+          Resultados de Búsqueda:
+        </h6>
+        <span class="small fw-semibold text-secondary">
+          {{ ejemplaresFiltrados.length }} ejemplar(es) encontrado(s)
+        </span>
+      </div>
+
+      <!-- TABLA DE EJEMPLARES ENCONTRADOS -->
+      <div class="table-responsive border rounded flex-grow-1 overflow-y-auto" style="min-height: 0;">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light sticky-top">
+            <tr>
+              <th class="text-center py-1" style="width: 60px;">
+                #
+              </th>
+              <th class="py-1">
+                EJEMPLARES ENCONTRADOS
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @if (cargando) {
+
+            <tr>
+              <td colspan="2" class="text-center text-muted py-4">
+                Cargando ejemplares digitales...
+              </td>
+            </tr>
+
+            } @else {
+
+              @for (ejemplar of ejemplaresPaginados; track ejemplar.codt) {
+
+              <tr>
+
+                <td class="text-center fw-semibold py-2">
+                  {{ (paginaActual - 1) * elementosPorPagina + $index + 1 }}
+                </td>
+
+                <td class="py-2">
+                  <a
+                    [routerLink]="['/main/visualizar-ejemplar', ejemplar.docum]"
+                    [state]="{ titulo: ejemplar.titulo }"
+                    class="text-decoration-none d-block">
+                    <div class="fw-semibold text-primary">
+                      {{ ejemplar.titulo }}
+                    </div>
+                    <div class="small text-muted">
+                      {{ ejemplar.autores }} , {{ ejemplar.editorial }} , {{ formatearFecha(ejemplar.fechapub) }} , {{ ejemplar.area }} , {{ ejemplar.tipo }}
+                    </div>
+                  </a>
+                </td>
+
+              </tr>
+
+              } @empty {
+
+              <tr>
+                <td colspan="2" class="text-center text-muted py-4">
+                  No se encontraron ejemplares digitales con los criterios indicados.
+                </td>
+              </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION -->
+      <div class="d-flex justify-content-center align-items-center gap-2 pt-2 mt-2 border-top flex-shrink-0">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnterior()"
+          [disabled]="paginaActual === 1">
+          &lt;&lt;
+        </button>
+
+        @for (pagina of paginas; track pagina) {
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-decoration-none p-1"
+          [class.fw-bold]="paginaActual === pagina"
+          [class.text-primary]="paginaActual === pagina"
+          [class.text-dark]="paginaActual !== pagina"
+          (click)="irPagina(pagina)">
+          {{ pagina }}
+        </button>
+        }
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaActual === totalPaginas || totalPaginas === 0">
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>

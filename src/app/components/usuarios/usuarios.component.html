@@ -1,0 +1,293 @@
+@if (mostrar && personaSeleccionada) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 420px;">
+
+    <div class="modal-content">
+
+      <form
+        class="d-flex flex-column"
+        (ngSubmit)="solicitarGuardar()"
+        (input)="limpiarErrores()"
+        (change)="limpiarErrores()">
+
+        <!-- ENCABEZADO -->
+        <div class="modal-header">
+
+          <h5 class="modal-title">
+            Usuario
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            (click)="cerrarModal()">
+          </button>
+
+        </div>
+
+        <!-- CUERPO -->
+        <div class="modal-body">
+
+          <!-- PERSONA -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Persona
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              [value]="
+                personaSeleccionada.nombre + ' ' +
+                (personaSeleccionada.ap ?? '') + ' ' +
+                (personaSeleccionada.am ?? '')
+              "
+              disabled>
+
+            @if (errorPersona) {
+
+              <div
+                class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+
+                {{ errorPersona }}
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- LOGIN -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Login
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              name="login"
+              maxlength="15"
+              [(ngModel)]="login"
+              [disabled]="tieneUsuario">
+
+            @if (errorLogin) {
+
+              <div
+                class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+
+                {{ errorLogin }}
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Contraseña
+            </label>
+
+            <input
+              type="password"
+              class="form-control"
+              name="passwd"
+              [(ngModel)]="passwd">
+
+            @if (errorPasswd) {
+
+              <div
+                class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+
+                {{ errorPasswd }}
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- CONFIRMAR PASSWORD -->
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Confirmar contraseña
+            </label>
+
+            <input
+              type="password"
+              class="form-control"
+              name="confirmarPasswd"
+              [(ngModel)]="confirmarPasswd">
+
+            @if (errorConfirmar) {
+
+              <div
+                class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+
+                {{ errorConfirmar }}
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- ERROR GENERAL -->
+          @if (mensajeError) {
+
+            <div
+              class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-2 small">
+
+              {{ mensajeError }}
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- BOTONES -->
+        <div class="modal-footer justify-content-center">
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4">
+
+            @if (tieneUsuario) {
+              Modificar Contraseña
+            } @else {
+              Crear Usuario
+            }
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            (click)="cerrarModal()">
+
+            Cerrar
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+
+          @if (tieneUsuario) {
+            Confirmar modificación
+          } @else {
+            Confirmar creación
+          }
+
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cancelarConfirmacion()">
+        </button>
+
+      </div>
+
+      <!-- CUERPO -->
+      <div class="modal-body text-center">
+
+        @if (tieneUsuario) {
+
+          ¿Está seguro de modificar la contraseña del usuario
+
+          <strong>
+            {{ login }}
+          </strong>
+
+          ?
+
+        } @else {
+
+          ¿Está seguro de crear el usuario
+
+          <strong>
+            {{ login }}
+          </strong>
+
+          para esta persona?
+
+        }
+
+      </div>
+
+      <!-- BOTONES -->
+      <div class="modal-footer justify-content-center">
+
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="confirmarModificar()">
+
+          Confirmar
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          (click)="cancelarConfirmacion()">
+
+          Cancelar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

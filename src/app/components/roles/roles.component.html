@@ -1,0 +1,273 @@
+<div class="container-fluid h-100 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-3 flex-shrink-0">
+    <h2 class="fw-bold">
+      Gestión de Roles
+    </h2>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="row g-3 align-items-end mb-3 flex-shrink-0">
+
+    <!-- BUSCAR NOMBRE -->
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">
+        Nombre
+      </label>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese nombre del rol"
+        [(ngModel)]="filtroNombre"
+        (keyup.enter)="buscar()">
+    </div>
+
+    <!-- ESTADO -->
+    <div class="col-md-4">
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoRol"
+            id="rolActivo"
+            value="ACTIVOS"
+            [(ngModel)]="estadoSeleccionado"
+            (change)="cambiarFiltro()">
+          <label class="form-check-label" for="rolActivo">
+            Activos
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoRol"
+            id="rolBaja"
+            value="BAJAS"
+            [(ngModel)]="estadoSeleccionado"
+            (change)="cambiarFiltro()">
+          <label class="form-check-label" for="rolBaja">
+            Bajas
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoRol"
+            id="rolTodos"
+            value="TODOS"
+            [(ngModel)]="estadoSeleccionado"
+            (change)="cambiarFiltro()">
+          <label class="form-check-label" for="rolTodos">
+            Todos
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- NUEVO ROL -->
+    <div class="col-md-4 text-end">
+      <button type="button" class="btn btn-primary" (click)="abrirNuevoRol()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo Rol
+      </button>
+    </div>
+
+  </div>
+
+  <!-- TABLA DE ROLES -->
+  <div class="card shadow-sm border-0 flex-shrink-0">
+
+    <div class="card-body p-0">
+
+      <div class="table-responsive">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="py-2">
+                Nombre
+              </th>
+              <th class="text-center py-2" style="width: 140px;">
+                Estado
+              </th>
+              <th class="text-center py-2" style="width: 220px;">
+                Acciones
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (rol of rolesPaginados; track rol.codr) {
+
+            <tr>
+
+              <td>
+                {{ rol.nombre }}
+              </td>
+
+              <td class="text-center">
+                @if (rol.estado === 1) {
+                <span class="badge text-bg-success">
+                  Activo
+                </span>
+                } @else {
+                <span class="badge text-bg-secondary">
+                  Baja
+                </span>
+                }
+              </td>
+
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary me-2 py-0"
+                  (click)="editarRol(rol)">
+                  Editar
+                </button>
+
+                @if (rol.estado === 1) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger py-0"
+                  (click)="solicitarDesactivar(rol)">
+                  Desactivar
+                </button>
+                } @else {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-success py-0"
+                  (click)="solicitarActivar(rol)">
+                  Activar
+                </button>
+                }
+              </td>
+            </tr>
+
+            } @empty {
+
+            <tr>
+              <td colspan="3" class="text-center text-muted py-3">
+                No se encontraron roles con los filtros seleccionados.
+              </td>
+            </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION -->
+      <div class="d-flex justify-content-center align-items-center gap-2 p-2 border-top">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnterior()"
+          [disabled]="paginaActual === 1">
+          &lt;&lt;
+        </button>
+
+        @for (pagina of paginas; track pagina) {
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-decoration-none p-1"
+          [class.fw-bold]="paginaActual === pagina"
+          [class.text-primary]="paginaActual === pagina"
+          [class.text-dark]="paginaActual !== pagina"
+          (click)="irPagina(pagina)">
+          {{ pagina }}
+        </button>
+        }
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaActual === totalPaginas || totalPaginas === 0">
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL CONFIRMACION ACTIVAR / DESACTIVAR -->
+  @if (mostrarConfirmacion) {
+
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">
+            Confirmación
+          </h5>
+          <button type="button" class="btn-close" (click)="cerrarConfirmacion()"></button>
+        </div>
+
+        <div class="modal-body text-center">
+          ¿Está seguro de
+          {{ accionSeleccionada === 'activar' ? 'activar' : 'desactivar' }}
+          el rol
+          <strong>{{ rolSeleccionado?.nombre }}</strong>?
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarAccion()">
+            Confirmar
+          </button>
+          <button type="button" class="btn btn-secondary px-4" (click)="cerrarConfirmacion()">
+            Cancelar
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+  <!-- MODAL NUEVO ROL -->
+  <app-nuevo-rol
+    [mostrar]="mostrarNuevoRol"
+    (cerrar)="cerrarNuevoRol()"
+    (creado)="cargarRoles()">
+  </app-nuevo-rol>
+
+  <!-- MODAL EDITAR ROL -->
+  <app-editar-rol
+    [mostrar]="mostrarEditar"
+    [rol]="rolEditar"
+    (cerrar)="cerrarEditar()"
+    (actualizado)="cargarRoles()">
+  </app-editar-rol>
+
+</div>

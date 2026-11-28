@@ -1,0 +1,61 @@
+@if (mostrar) {
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">
+          Nuevo Menú
+        </h5>
+        <button type="button" class="btn-close" (click)="cancelar()"></button>
+      </div>
+
+      <form (ngSubmit)="guardar()">
+
+        <div class="modal-body">
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">
+              Nombre del Menú
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              name="nombre"
+              maxlength="40"
+              placeholder="Ingrese nombre del menú"
+              [(ngModel)]="nombre">
+
+            @if (errorNombre) {
+              <div class="text-danger small mt-1">
+                {{ errorNombre }}
+              </div>
+            }
+          </div>
+
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button type="submit" class="btn btn-primary px-4">
+            Guardar
+          </button>
+          <button type="button" class="btn btn-secondary px-4" (click)="cancelar()">
+            Cancelar
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+}

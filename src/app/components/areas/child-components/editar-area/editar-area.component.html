@@ -1,0 +1,183 @@
+@if (mostrar && area) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.5);">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 450px;">
+
+    <div class="modal-content">
+
+      <form
+        (ngSubmit)="guardarCambios()"
+        (input)="limpiarError()"
+        (change)="limpiarError()">
+
+        <!-- ENCABEZADO -->
+        <div class="modal-header">
+
+          <h5 class="modal-title">
+            Editar Área
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            (click)="cerrarModal()">
+          </button>
+
+        </div>
+
+        <!-- CUERPO -->
+        <div class="modal-body">
+
+          <div class="mb-2">
+
+            <label class="form-label fw-semibold">
+              Nombre del área
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              name="nombre"
+              maxlength="40"
+              [(ngModel)]="nombre">
+
+            @if (errorNombre) {
+
+              <div
+                class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-1 small">
+
+                {{ errorNombre }}
+
+              </div>
+
+            }
+
+          </div>
+
+          @if (mensajeError) {
+
+            <div
+              class="bg-danger-subtle text-danger border border-danger-subtle rounded px-2 py-1 mt-2 small">
+
+              {{ mensajeError }}
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- BOTONES -->
+        <div class="modal-footer justify-content-center">
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4">
+
+            Guardar cambios
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            (click)="cerrarModal()">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+<!-- MODAL CONFIRMACION -->
+@if (mostrarConfirmacion) {
+
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+  <div
+    class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content">
+
+      <!-- ENCABEZADO -->
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Confirmar modificación
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cancelarConfirmacion()">
+        </button>
+
+      </div>
+
+      <!-- CUERPO -->
+      <div class="modal-body text-center">
+
+        ¿Está seguro de modificar el nombre del área
+
+        <strong>
+          {{ area?.nombre }}
+        </strong>
+
+        ?
+
+      </div>
+
+      <!-- BOTONES -->
+      <div class="modal-footer justify-content-center">
+
+        <button
+          type="button"
+          class="btn btn-primary px-4"
+          (click)="confirmarModificar()">
+
+          Confirmar
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          (click)="cancelarConfirmacion()">
+
+          Cancelar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

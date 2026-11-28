@@ -1,0 +1,279 @@
+<div class="container-fluid h-100 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+  <!-- TITULO -->
+  <div class="mb-3 flex-shrink-0">
+    <h2 class="fw-bold">
+      Gestión de Menús
+    </h2>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="row g-3 align-items-end mb-3 flex-shrink-0">
+
+    <!-- BUSCAR NOMBRE -->
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">
+        Nombre
+      </label>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese nombre del menú"
+        [(ngModel)]="filtroNombre"
+        (keyup.enter)="buscar()">
+    </div>
+
+    <!-- ESTADO -->
+    <div class="col-md-4">
+      <label class="form-label fw-semibold d-block">
+        Estado
+      </label>
+
+      <div class="d-flex gap-3">
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoMenu"
+            id="menuActivo"
+            value="ACTIVOS"
+            [(ngModel)]="estadoSeleccionado"
+            (change)="cambiarFiltro()">
+          <label class="form-check-label" for="menuActivo">
+            Activos
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoMenu"
+            id="menuBaja"
+            value="BAJAS"
+            [(ngModel)]="estadoSeleccionado"
+            (change)="cambiarFiltro()">
+          <label class="form-check-label" for="menuBaja">
+            Bajas
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="estadoMenu"
+            id="menuTodos"
+            value="TODOS"
+            [(ngModel)]="estadoSeleccionado"
+            (change)="cambiarFiltro()">
+          <label class="form-check-label" for="menuTodos">
+            Todos
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- NUEVO MENU -->
+    <div class="col-md-4 text-end">
+      <button type="button" class="btn btn-primary" (click)="abrirNuevoMenu()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo Menú
+      </button>
+    </div>
+
+  </div>
+
+  <!-- TABLA DE MENUS -->
+  <div class="card shadow-sm border-0 flex-shrink-0">
+
+    <div class="card-body p-0">
+
+      <div class="table-responsive">
+
+        <table class="table table-sm table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="py-2 ps-3" style="width: 100px;">
+                Cod.
+              </th>
+              <th class="py-2">
+                Nombre
+              </th>
+              <th class="text-center py-2" style="width: 140px;">
+                Estado
+              </th>
+              <th class="text-center py-2" style="width: 220px;">
+                Acciones
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (menu of menusPaginados; track menu.codm) {
+
+            <tr>
+              <td class="ps-3">
+                {{ menu.codm }}
+              </td>
+
+              <td>
+                {{ menu.nombre }}
+              </td>
+
+              <td class="text-center">
+                @if (menu.estado === 1) {
+                <span class="badge text-bg-success">
+                  Activo
+                </span>
+                } @else {
+                <span class="badge text-bg-secondary">
+                  Baja
+                </span>
+                }
+              </td>
+
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary me-2 py-0"
+                  (click)="editarMenu(menu)">
+                  Editar
+                </button>
+
+                @if (menu.estado === 1) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger py-0"
+                  (click)="solicitarDesactivar(menu)">
+                  Desactivar
+                </button>
+                } @else {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-success py-0"
+                  (click)="solicitarActivar(menu)">
+                  Activar
+                </button>
+                }
+              </td>
+            </tr>
+
+            } @empty {
+
+            <tr>
+              <td colspan="4" class="text-center text-muted py-3">
+                No se encontraron menús con los filtros seleccionados.
+              </td>
+            </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION -->
+      <div class="d-flex justify-content-center align-items-center gap-2 p-2 border-top">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaAnterior()"
+          [disabled]="paginaActual === 1">
+          &lt;&lt;
+        </button>
+
+        @for (pagina of paginas; track pagina) {
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-decoration-none p-1"
+          [class.fw-bold]="paginaActual === pagina"
+          [class.text-primary]="paginaActual === pagina"
+          [class.text-dark]="paginaActual !== pagina"
+          (click)="irPagina(pagina)">
+          {{ pagina }}
+        </button>
+        }
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaActual === totalPaginas || totalPaginas === 0">
+          &gt;&gt;
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL CONFIRMACION ACTIVAR / DESACTIVAR -->
+  @if (mostrarConfirmacion) {
+
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    style="background: rgba(0,0,0,0.65); z-index: 1060;">
+
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">
+            Confirmación
+          </h5>
+          <button type="button" class="btn-close" (click)="cerrarConfirmacion()"></button>
+        </div>
+
+        <div class="modal-body text-center">
+          ¿Está seguro de
+          {{ accionSeleccionada === 'activar' ? 'activar' : 'desactivar' }}
+          el menú
+          <strong>{{ menuSeleccionado?.nombre }}</strong>?
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-primary px-4" (click)="confirmarAccion()">
+            Confirmar
+          </button>
+          <button type="button" class="btn btn-secondary px-4" (click)="cerrarConfirmacion()">
+            Cancelar
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+  <!-- MODAL NUEVO MENU -->
+  <app-nuevo-menu
+    [mostrar]="mostrarNuevoMenu"
+    (cerrar)="cerrarNuevoMenu()"
+    (creado)="cargarMenus()">
+  </app-nuevo-menu>
+
+  <!-- MODAL EDITAR MENU -->
+  <app-editar-menu
+    [mostrar]="mostrarEditar"
+    [menu]="menuEditar"
+    (cerrar)="cerrarEditar()"
+    (actualizado)="cargarMenus()">
+  </app-editar-menu>
+
+</div>

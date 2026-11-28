@@ -1,0 +1,292 @@
+<div class="d-flex vh-100 overflow-hidden">
+
+  <!-- MENU LATERAL -->
+  <div class="bg-dark text-white p-2 d-flex flex-column flex-shrink-0 h-100 overflow-hidden"
+    data-bs-theme="dark"
+    style="width: 250px; min-height: 0;">
+    
+
+   <div class="d-flex align-items-center gap-2 px-2 pt-1 mb-1 flex-shrink-0">
+  <h5 class="mb-0 fs-6 text-nowrap">Gestión de Biblioteca</h5>
+  <img src="biblioteca-en-linea.png" alt="Logo Biblioteca" style="width: 35px; height: auto;" />
+</div>
+<hr class="my-1 flex-shrink-0">
+    @if (conectado) {
+
+    <div class="accordion accordion-flush d-flex flex-column flex-nowrap overflow-y-auto flex-grow-1"
+      id="accordionMenus"
+      style="min-height: 0;">
+
+      <!-- INICIO -->
+      <a class="nav-link text-white py-1 px-2 small"
+        routerLink="/main/ejemplares-digitales">
+        Inicio
+      </a>
+
+      <!-- MENUS SEGUN EL ROL -->
+      @for (menu of menusRol; track menu.codm) {
+
+      <div class="accordion-item bg-dark border-0">
+
+        <!-- NOMBRE DEL MENU -->
+        <h2 class="accordion-header">
+
+          <button type="button"
+            class="accordion-button collapsed bg-dark text-white shadow-none py-3 px-2 small"
+            data-bs-toggle="collapse"
+            [attr.data-bs-target]="'#menu' + menu.codm"
+            [attr.aria-controls]="'menu' + menu.codm"
+            aria-expanded="false"
+            (click)="cargarProcesosPorMenu(menu.codm!)">
+
+            {{ formatearNombre(menu.nombre) }}
+          </button>
+
+        </h2>
+
+        <!-- PROCESOS DEL MENU -->
+        <div class="accordion-collapse collapse"
+          [id]="'menu' + menu.codm"
+          data-bs-parent="#accordionMenus">
+
+          <div class="accordion-body py-1 px-0">
+
+            @for (
+              proceso of procesosPorMenu[menu.codm!];
+              track proceso.codp
+            ) {
+
+            <a class="nav-link text-white ps-3 pe-1 py-1 small"
+              [routerLink]="'/main' + proceso.enlace">
+
+              {{ formatearNombre(proceso.nombre) }}
+            </a>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+      }
+
+    </div>
+
+    } @else {
+
+    <p class="small px-2">
+      INICIAR SESIÓN PARA ACCEDER A LOS MENÚS
+    </p>
+
+    }
+
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="flex-grow-1 d-flex flex-column overflow-hidden"
+    style="min-width: 0; min-height: 0;">
+
+    <!-- BARRA SUPERIOR -->
+    <nav class="navbar navbar-light bg-secondary-subtle border-bottom shadow-sm px-4 d-flex justify-content-between flex-shrink-0">
+      <!-- TITULO -->
+      <span class="navbar-brand mb-2 h1">
+        Sistema de Biblioteca
+      </span>
+
+      <!-- FECHA -->
+      <div class="text-center"
+        style="width: 34%;">
+
+        {{ fecha | date:"d 'de' MMMM 'de' yyyy":undefined:'es' }}  
+      </div>
+     
+     
+
+      <!-- ROL + USUARIO -->
+      <div class="d-flex align-items-center">
+
+        <!-- SELECT DE ROLES -->
+        <div class="me-3">
+
+          <select class="form-select form-select-sm"
+            style="width: 150px;"
+            [(ngModel)]="rolSeleccionado"
+            (change)="cargarMenusPorRol()">
+
+            <option [ngValue]="null" disabled>
+              {{ conectado ? 'Roles' : 'Sin Roles' }}
+            </option>
+
+            @for (rol of rolesUsuario; track rol.codr) {
+
+            <option [ngValue]="rol.codr">
+              {{ rol.nombre }}
+            </option>
+
+            }
+
+          </select>
+
+        </div>
+
+        <!-- DROPDOWN USUARIO -->
+        <div class="dropdown">
+
+          <button class="btn btn-light dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false">
+
+            <i class="bi bi-person-circle fs-4"></i>
+          </button>
+
+          <!-- CONTENIDO DEL DROPDOWN -->
+          <div class="dropdown-menu dropdown-menu-end p-3"
+            style="width: 320px;">
+
+            <!-- INFORMACION DEL USUARIO -->
+            <div class="row align-items-center mb-3">
+
+              <!-- FOTO -->
+              <div class="col-5 text-center">
+
+                <div class="position-relative d-inline-block">
+
+                  @if (fotoUsuario) {
+
+                  <img [src]="fotoUsuario"
+                    alt="Foto de usuario"
+                    class="rounded-circle"
+                    style="width: 80px; height: 80px; object-fit: cover;">
+
+                  } @else {
+
+                  <i class="bi bi-person-circle"
+                    style="font-size: 80px;">
+                  </i>
+
+                  }
+
+                  <!-- CAMBIAR FOTO -->
+                  @if (conectado) {
+
+                  <button type="button"
+                    class="btn btn-primary btn-sm position-absolute bottom-0 start-50 translate-middle-x"
+                    style="white-space: nowrap;"
+                    (click)="modificarFoto()">
+
+                    Cambiar foto
+                  </button>
+
+                  }
+
+                </div>
+
+              </div>
+
+              <!-- LOGIN -->
+              <div class="col-7 text-center">
+
+                <strong class="d-block">
+                  {{ login }}
+                </strong>
+
+              </div>
+
+            </div>
+
+            <hr>
+
+            <!-- BOTON DE SESION -->
+            <div class="d-grid">
+
+              @if (conectado) {
+
+              <button type="button"
+                class="btn btn-primary"
+                (click)="cerrarSesion()">
+
+                Desconectarse
+              </button>
+
+              } @else {
+
+              <button type="button"
+                class="btn btn-primary"
+                (click)="conectar()">
+
+                Conectarse
+              </button>
+
+              }
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </nav>
+
+    <!-- CONTENIDO DE LAS RUTAS -->
+    <div class="p-4 flex-grow-1 overflow-hidden"
+      style="min-height: 0;">
+
+      <router-outlet></router-outlet>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL DE INICIO DE SESION -->
+@if (mostrarLogin) {
+
+<div class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Iniciar sesión">
+
+  <div class="modal-dialog modal-dialog-centered"
+    style="max-width: 400px;">
+
+    <div class="modal-content border-0 shadow-lg rounded-4">
+
+      <!-- BOTON CERRAR -->
+      <div class="d-flex justify-content-end p-2">
+
+        <button type="button"
+          class="btn-close"
+          aria-label="Cerrar"
+          (click)="cerrarModalLogin()">
+        </button>
+
+      </div>
+
+      <!-- COMPONENTE LOGIN -->
+      <div class="modal-body pt-0">
+
+        <app-login
+          (loginExitoso)="alIniciarSesion()">
+        </app-login>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FONDO OSCURO DEL MODAL -->
+<div class="modal-backdrop fade show"
+  (click)="cerrarModalLogin()">
+</div>
+
+}

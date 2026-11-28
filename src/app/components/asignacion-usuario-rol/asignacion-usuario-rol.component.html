@@ -1,0 +1,331 @@
+<div class="container-fluid h-100 d-flex flex-column overflow-hidden p-0" style="min-height: 0; max-height: 100%;">
+
+  <!-- TITULO -->
+  <div class="mb-2 flex-shrink-0">
+    <h2 class="fw-bold mb-0">
+      Asignación Roles a Usuario
+    </h2>
+  </div>
+
+  <!-- MENSAJE DE ERROR -->
+  @if (mensajeError) {
+  <div class="alert alert-danger alert-dismissible fade show py-2 mb-2 flex-shrink-0" role="alert">
+    {{ mensajeError }}
+    <button type="button" class="btn-close py-2" (click)="mensajeError = ''"></button>
+  </div>
+  }
+
+  <!-- CONTENEDOR PRINCIPAL FIJO -->
+  <div class="row g-3 flex-grow-1 overflow-hidden m-0" style="min-height: 0;">
+
+    <!-- PANEL IZQUIERDO: LISTA DE USUARIOS -->
+    <div class="col-md-5 h-100 d-flex flex-column overflow-hidden ps-0" style="min-height: 0;">
+
+      <div class="card shadow-sm border-0 flex-grow-1 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+        <div class="card-body p-3 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+          <h5 class="fw-bold text-center mb-2 flex-shrink-0">
+            Lista de Usuarios
+          </h5>
+
+          <!-- FILTRO USUARIOS (ENTER) -->
+          <div class="mb-2 flex-shrink-0">
+            <label class="form-label fw-semibold small mb-1">
+              Filtro:
+            </label>
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              placeholder="Escriba y presione Enter..."
+              [(ngModel)]="filtroUsuarioInput"
+              (keyup.enter)="buscarUsuarios()">
+          </div>
+
+          <!-- TABLA DE USUARIOS -->
+          <div class="table-responsive border rounded flex-grow-1 overflow-y-auto" style="min-height: 0;">
+
+            <table class="table table-sm table-hover align-middle mb-0">
+
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th class="text-center py-1" style="width: 55px;">
+                    #
+                  </th>
+                  <th class="py-1">
+                    LISTA DE USUARIOS
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (usuario of usuariosPaginados; track usuario.login) {
+
+                <tr
+                  style="cursor: pointer;"
+                  [class.table-primary]="usuarioSeleccionado?.login === usuario.login"
+                  (click)="seleccionarUsuario(usuario)">
+
+                  <td class="text-center py-1">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="usuarioSeleccionado"
+                      [checked]="usuarioSeleccionado?.login === usuario.login"
+                      (change)="seleccionarUsuario(usuario)">
+                  </td>
+
+                  <td class="py-1">
+                    {{ obtenerEtiquetaUsuario(usuario) }}
+                  </td>
+
+                </tr>
+
+                } @empty {
+
+                <tr>
+                  <td colspan="2" class="text-center text-muted py-3">
+                    No se encontraron usuarios.
+                  </td>
+                </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <!-- PAGINACION USUARIOS -->
+          <div class="d-flex justify-content-center align-items-center gap-2 pt-2 mt-2 border-top flex-shrink-0">
+
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+              (click)="paginaAnteriorUsuarios()"
+              [disabled]="paginaUsuariosActual === 1">
+              &lt;&lt;
+            </button>
+
+            @for (pagina of paginasUsuarios; track pagina) {
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-decoration-none p-1"
+              [class.fw-bold]="paginaUsuariosActual === pagina"
+              [class.text-primary]="paginaUsuariosActual === pagina"
+              [class.text-dark]="paginaUsuariosActual !== pagina"
+              (click)="irPaginaUsuarios(pagina)">
+              {{ pagina }}
+            </button>
+            }
+
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+              (click)="paginaSiguienteUsuarios()"
+              [disabled]="paginaUsuariosActual === totalPaginasUsuarios || totalPaginasUsuarios === 0">
+              &gt;&gt;
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- PANEL DERECHO: LISTA DE ROLES -->
+    <div class="col-md-7 h-100 d-flex flex-column overflow-hidden pe-0" style="min-height: 0;">
+
+      <div class="card shadow-sm border-0 flex-grow-1 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+        <div class="card-body p-3 d-flex flex-column overflow-hidden" style="min-height: 0;">
+
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
+            <h5 class="fw-bold mb-0">
+              Lista de Roles
+            </h5>
+            @if (usuarioSeleccionado) {
+              <span class="badge text-bg-primary">
+                Usuario: {{ usuarioSeleccionado.login }}
+              </span>
+            }
+          </div>
+
+          <!-- FILTRO Y RADIOS DE ASIGNACION -->
+          <div class="row g-2 align-items-end mb-2 flex-shrink-0">
+
+            <!-- FILTRO ROLES (ENTER) -->
+            <div class="col-md-5">
+              <label class="form-label fw-semibold small mb-1">
+                Filtro:
+              </label>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                placeholder="Escriba y presione Enter..."
+                [(ngModel)]="filtroRolInput"
+                (keyup.enter)="buscarRoles()">
+            </div>
+
+            <!-- RADIOS: TODOS / SI ASIGNADOS / NO ASIGNADOS -->
+            <div class="col-md-7">
+              <div class="d-flex flex-wrap gap-3 pb-1">
+
+                <div class="form-check mb-0">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="filtroAsignacionRol"
+                    id="radioTodosRoles"
+                    value="TODOS"
+                    [(ngModel)]="filtroAsignacion"
+                    (change)="cambiarFiltroAsignacion()">
+                  <label class="form-check-label small fw-semibold" for="radioTodosRoles">
+                    Todos
+                  </label>
+                </div>
+
+                <div class="form-check mb-0">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="filtroAsignacionRol"
+                    id="radioSiAsignadosRol"
+                    value="SI_ASIGNADOS"
+                    [(ngModel)]="filtroAsignacion"
+                    (change)="cambiarFiltroAsignacion()">
+                  <label class="form-check-label small fw-semibold" for="radioSiAsignadosRol">
+                    SI asignados
+                  </label>
+                </div>
+
+                <div class="form-check mb-0">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="filtroAsignacionRol"
+                    id="radioNoAsignadosRol"
+                    value="NO_ASIGNADOS"
+                    [(ngModel)]="filtroAsignacion"
+                    (change)="cambiarFiltroAsignacion()">
+                  <label class="form-check-label small fw-semibold" for="radioNoAsignadosRol">
+                    NO Asignados
+                  </label>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- TABLA DE ROLES -->
+          <div class="table-responsive border rounded flex-grow-1 overflow-y-auto" style="min-height: 0;">
+
+            <table class="table table-sm table-hover align-middle mb-0">
+
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th class="text-center py-1" style="width: 55px;">
+                    #
+                  </th>
+                  <th class="py-1">
+                    LISTA DE ROLES
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @if (!usuarioSeleccionado) {
+
+                <tr>
+                  <td colspan="2" class="text-center text-muted py-4">
+                    Seleccione un usuario de la lista izquierda para asignar o quitar roles.
+                  </td>
+                </tr>
+
+                } @else {
+
+                  @for (rol of rolesPaginados; track rol.codr) {
+
+                  <tr>
+
+                    <td class="text-center py-1">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        [checked]="estaAsignado(rol.codr)"
+                        [disabled]="guardandoCodr[rol.codr!]"
+                        (change)="toggleRol(rol, $event)">
+                    </td>
+
+                    <td class="py-1">
+                      {{ rol.nombre }}
+                    </td>
+
+                  </tr>
+
+                  } @empty {
+
+                  <tr>
+                    <td colspan="2" class="text-center text-muted py-3">
+                      No se encontraron roles con los filtros seleccionados.
+                    </td>
+                  </tr>
+
+                  }
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <!-- PAGINACION ROLES -->
+          <div class="d-flex justify-content-center align-items-center gap-2 pt-2 mt-2 border-top flex-shrink-0">
+
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+              (click)="paginaAnteriorRoles()"
+              [disabled]="paginaRolesActual === 1">
+              &lt;&lt;
+            </button>
+
+            @for (pagina of paginasRoles; track pagina) {
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-decoration-none p-1"
+              [class.fw-bold]="paginaRolesActual === pagina"
+              [class.text-primary]="paginaRolesActual === pagina"
+              [class.text-dark]="paginaRolesActual !== pagina"
+              (click)="irPaginaRoles(pagina)">
+              {{ pagina }}
+            </button>
+            }
+
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-dark text-decoration-none p-1"
+              (click)="paginaSiguienteRoles()"
+              [disabled]="paginaRolesActual === totalPaginasRoles || totalPaginasRoles === 0">
+              &gt;&gt;
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
